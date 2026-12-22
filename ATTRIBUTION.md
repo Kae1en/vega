@@ -64,6 +64,9 @@ substantial portions of them — even if the codebase or brand name is changed. 
 “Powered by Vega” link and repository link to the top header of every page, and link the repository in the
 public footer.
 
+The same terms cover the screenshots, banner and documentation images under `docs/`; see
+[`docs/IMAGE-LICENSES.md`](docs/IMAGE-LICENSES.md) for image-specific details.
+
 ## Enforcement
 
 Violations terminate your rights under the Apache License, Version 2.0 for the Software and any derivative

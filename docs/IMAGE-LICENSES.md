@@ -1,0 +1,46 @@
+# Image and Screenshot Licenses
+
+This file covers every image under `docs/` used in `README.md`, `docs/SCREENSHOTS.md` and the repository
+documentation: the banner (`docs/assets/banner.webp`) and all screenshots in `docs/screenshots/*.webp`.
+
+## License
+
+Copyright © 2026 Vega contributors. Project repository: <https://github.com/Kae1en/vega>.
+
+The banner and screenshots are part of the Vega project and are licensed under the **Apache License, Version 2.0**
+subject to the **Vega Additional Attribution and Brand-Retention Terms** in [`LICENSE`](../LICENSE)
+(see also [`NOTICE`](../NOTICE) and [`ATTRIBUTION.md`](../ATTRIBUTION.md)). The same terms as the source code
+apply:
+
+- **You may** copy, share, adapt, crop or embed these images in documentation, articles, talks and forks, as
+  long as you keep the Vega attribution described below.
+- **You must** keep the Vega name visible, keep any "Powered by Vega" attribution shown in the image intact,
+  and credit the project with a link to <https://github.com/Kae1en/vega> (for example "Screenshots from Vega,
+  Apache 2.0 with Vega attribution terms").
+- **You must not** remove, obscure, crop out or cover the Vega logo, the "Powered by Vega" pill or the
+  repository link, and you must not use the images or Vega marks to brand a different product or to suggest
+  endorsement, partnership or affiliation without written permission.
+
+## What the screenshots show
+
+- All users, names, balances, API keys, channels, logs, requests, vouchers and balances are **fictional demo
+  data** from a local demo database and a local mock OpenAI-compatible upstream.
+- No real customer data, secrets, API keys or credentials are shown. API keys are truncated (`sk-gw-…`) or
+  demo-only placeholder strings; connection URLs point to `127.0.0.1:8000`.
+- The screenshots were captured from Vega 1.14.0 with headless Chromium at 1440×960 (desktop, 1×) and
+  390×844 (mobile, 2×), then converted to WebP. The banner is a Chromium-rendered 1280×640 composition built
+  from the Vega logo and the same demo screenshots.
+
+## Third-party names and trademarks
+
+Provider and platform names that appear in the screenshots or banner (for example OpenAI, Anthropic, Google
+Gemini, DeepSeek, Groq, Mistral, Ollama, OpenRouter, GitHub, Google) are trademarks of their respective owners.
+They are used only for identification of compatible services; no affiliation, sponsorship or endorsement is
+implied. No third-party provider logos or stock images are included; model and provider badges are letter
+avatars or text labels rendered by Vega. UI icons are inline SVG drawn for Vega, and the language flags in
+`app/static/flags/` are small SVG flag graphics shipped with the project.
+
+## Questions
+
+For permission requests or questions about image use, open an issue at
+<https://github.com/Kae1en/vega/issues>.

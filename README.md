@@ -1,9 +1,26 @@
 # Vega
 
+![Vega — Every model. One API.](docs/assets/banner.webp)
+
 Vega is a self-hosted, OpenAI-compatible AI gateway and admin UI for LLM APIs, in the style of new-api /
 OpenRouter. Your apps talk to one OpenAI-compatible endpoint with one key. Vega picks an upstream channel,
 fails over when it breaks, counts tokens, prices them and enforces per-key quotas. It ships with a public
 site, a customer portal (API keys, billing, vouchers, referrals, playground) and an admin panel.
+
+## Screenshots
+
+Captured from Vega with headless Chromium using fictional demo data (desktop 1440×960, mobile 390×844).
+Full gallery: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md) · Image license: [docs/IMAGE-LICENSES.md](docs/IMAGE-LICENSES.md).
+
+| Public site | Customer portal | Admin panel |
+|---|---|---|
+| ![Public home page](docs/screenshots/public-home.webp)<br>Home — light theme | ![Customer portal overview](docs/screenshots/portal-overview.webp)<br>Overview | ![Admin dashboard](docs/screenshots/admin-dashboard.webp)<br>Dashboard |
+| ![Public chat](docs/screenshots/public-chat.webp)<br>Chat with your own key | ![Customer playground](docs/screenshots/portal-playground.webp)<br>Playground | ![Routing pools](docs/screenshots/admin-pools.webp)<br>Routing pools |
+| ![Public home, dark theme](docs/screenshots/public-home-dark.webp)<br>Dark theme | ![Public home, Christmas theme](docs/screenshots/public-home-christmas.webp)<br>Christmas theme | ![Mobile home](docs/screenshots/mobile-home.webp)<br>Mobile (390 px) |
+
+More in the gallery: [public site & auth](docs/SCREENSHOTS.md#public-site) ·
+[customer portal](docs/SCREENSHOTS.md#customer-portal) · [admin panel](docs/SCREENSHOTS.md#admin-panel) ·
+[mobile](docs/SCREENSHOTS.md#mobile-390844).
 
 Stack: FastAPI, SQLAlchemy + SQLite, httpx, Jinja2 templates, vanilla JS. No CDN, no build step. Built and
 tested on CPython 3.13+.
@@ -325,6 +342,7 @@ app/routers/portal_pages.py /signin, /signup, OAuth/email auth and /dashboard pa
 app/templates/             Jinja2 templates
 app/static/                local CSS, flags and per-page JS
 tests/                     self-contained test suites (temp DB, mock OAuth/SMTP)
+docs/                      screenshot gallery, image licenses, banner asset
 ```
 
 ## Testing
@@ -376,6 +394,9 @@ The logo, attribution pill and repository link must not be removed, hidden, obsc
 any theme. The app hardcodes the Vega identity (`VEGA_NAME`, `VEGA_REPO_URL` in `app/config.py`) separately
 from the editable `site_name` so rebranding the landing page cannot remove it. `tests/test_branding.py`
 verifies this on every interface.
+
+Screenshots and banner images under `docs/` are licensed under the same Apache 2.0 terms with Vega attribution
+and brand-retention — see [docs/IMAGE-LICENSES.md](docs/IMAGE-LICENSES.md).
 
 Contributions are accepted under the same license and terms. Security reports: [SECURITY.md](SECURITY.md).
 Development and pull requests: [CONTRIBUTING.md](CONTRIBUTING.md).

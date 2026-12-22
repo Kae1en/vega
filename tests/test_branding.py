@@ -94,6 +94,18 @@ try:
     check("Apache License 2.0" in readme and config.VEGA_REPO_URL in readme, "README documents Apache 2.0 and the repository")
     check("Apache License, Version 2.0" in contributing, "CONTRIBUTING documents the new license")
 
+    image_licenses = ROOT / "docs" / "IMAGE-LICENSES.md"
+    check(image_licenses.is_file(), "docs/IMAGE-LICENSES.md exists")
+    image_text = image_licenses.read_text(encoding="utf-8") if image_licenses.is_file() else ""
+    check("Apache License, Version 2.0" in image_text and config.VEGA_REPO_URL in image_text, "image license names Apache 2.0 and the repository")
+    check("fictional" in image_text.lower() and "Powered by Vega" in image_text, "image license covers demo data and attribution")
+    check("docs/IMAGE-LICENSES.md" in readme and "docs/SCREENSHOTS.md" in readme, "README links the screenshot gallery and image license")
+    check((ROOT / "docs" / "assets" / "banner.webp").is_file() and "docs/assets/banner.webp" in readme, "README shows the banner image")
+    gallery = (ROOT / "docs" / "SCREENSHOTS.md").read_text(encoding="utf-8") if (ROOT / "docs" / "SCREENSHOTS.md").is_file() else ""
+    shots = re.findall(r"screenshots/([a-z0-9-]+\.webp)", gallery)
+    check(len(shots) >= 40 and all((ROOT / "docs" / "screenshots" / s).is_file() for s in shots), "gallery screenshots exist")
+    check("public-home.webp" in gallery and "admin-dashboard.webp" in gallery and "mobile-admin.webp" in gallery, "gallery covers public, admin and mobile UI")
+
     print("== source templates and CSS")
     for name in ("public_base.html", "portal_base.html", "base.html", "portal_auth_base.html", "login.html", "_app_topbar.html"):
         src = (ROOT / "app" / "templates" / name).read_text(encoding="utf-8")

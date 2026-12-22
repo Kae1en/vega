@@ -36,7 +36,7 @@
       <div class="field"><label for="f-exp">{{ _('Expires') }}</label><input class="input" id="f-exp" type="date"><span class="help">{{ _('Leave empty for no expiry. The key stops working at the end of that day (UTC).') }}</span></div>
       <div class="field">
         <label for="f-models">{{ _('Allowed models') }}</label>
-        <textarea class="textarea" id="f-models" placeholder="{{ _('leave empty to allow every model&#10;gpt-4o-mini&#10;claude-*') }}"></textarea>
+        <textarea class="textarea" id="f-models" placeholder="{{ _('leave empty to allow every model&#10;gpt-4o-mini&#10;claude-*') | replace('&#10;', '\n') }}"></textarea>
         <span class="help">{{ _('One per line. Wildcards allowed.') }}</span>
       </div>
       <div class="inline"><label class="switch"><input type="checkbox" id="f-enabled" checked><span class="track"></span></label><span>{{ _('Enabled') }}</span></div>
