@@ -36,6 +36,14 @@ Third-party font and icon licenses: [docs/THIRD-PARTY.md](docs/THIRD-PARTY.md).
 Stack: FastAPI, SQLAlchemy + SQLite, httpx, Jinja2 templates, vanilla JS. No CDN, no build step. Built and
 tested on CPython 3.13+.
 
+Vega is infrastructure, not a framework lock-in. The included technology stack represents the default
+implementation. You are free to modify, replace, or extend individual components to suit your infrastructure
+and deployment requirements.
+
+The default deployment documented in this README is the officially supported configuration. Changing stack
+components does not mean every alternative implementation is officially supported; other architectures are
+community-supported.
+
 ## Run it
 
 ```bash
