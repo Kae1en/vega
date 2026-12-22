@@ -221,21 +221,22 @@ unenforceable, the Apache License, Version 2.0 remains in full effect.
    hide, obscure, cover, disable, truncate, or make unreadable any of the Vega
    identity elements required by this section.
 
-2. Non-removable top header identity. Every page of every public, customer,
+2. Non-removable identity. Every page of every public, customer,
    authentication, and administrative interface of the Software or any
-   Derivative Work must display, at the top of the page and in a clearly
-   visible header or navigation bar:
-   (a) the Vega logo/mark (the stylized "V" mark) next to the product or site
-       name; and
-   (b) the text "Powered by Vega" linked to the Project repository at
-       https://github.com/Kae1en/vega.
+   Derivative Work must display:
+   (a) the Vega logo/mark (the illustrated winged-star Vega mark) next to the
+       product or site name in a clearly visible top header or navigation bar;
+       and
+   (b) in a clearly visible attribution area at the bottom of the page, the
+       text "Powered by Vega" linked to the Project repository at
+       https://github.com/Kae1en/vega, together with the Vega logo/mark.
 
 3. Repository link. A visible link to https://github.com/Kae1en/vega (for
-   example "Powered by Vega", "Source on GitHub", or the repository URL
-   itself) must appear in the top header of every page, and in the footer or
-   equivalent attribution area of the public site. The link must point to the
-   Project repository and must not be hidden, disabled, or redirected
-   elsewhere.
+   example the "Powered by Vega" link, or an icon-only repository link with an
+   accessible label) must appear in the footer or equivalent attribution area
+   at the bottom of every page. The repository link need not show the
+   repository name as visible text. The link must point to the Project
+   repository and must not be hidden, disabled, or redirected elsewhere.
 
 4. No hiding or obfuscation. The identity elements and repository link must
    not be hidden by CSS (for example display:none, visibility:hidden,

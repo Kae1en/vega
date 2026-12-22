@@ -1,75 +1,93 @@
 # Vega Brand
 
-![Vega brand sheet — logo, lockup, attribution plaque, palette and typography](assets/brand-sheet.webp)
+![Vega brand sheet — illustrated logo, lockup, bottom attribution, palette and typography](assets/brand-sheet.webp)
 
-Vega's identity is **obsidian, amethyst and champagne gold**: a jewel-tile faceted **V** crowned by the
-four-point Vega star. The mark stays identical across light, dark and Christmas themes so the brand reads
-as one precious object, while the surrounding surfaces adapt.
+Vega's identity is **obsidian, amethyst, cyber cyan and champagne gold**: an illustrated **winged-star
+emblem** (celestial wings around a radiant four-point Vega star, wrapped in a thin orbit on a rounded
+obsidian-to-amethyst jewel tile) paired with a serif wordmark. The mark stays identical across light, dark
+and Christmas themes, while the surrounding interface uses a minimalistic cybercore language: thin grids,
+soft aurora light, glass surfaces, monospace labels and quiet microanimations.
 
 ## Logo files
 
 | File | Use |
 |---|---|
-| [`app/static/img/vega-logo.svg`](../app/static/img/vega-logo.svg) | Primary logo, 64×64 viewBox. Rounded jewel tile, platinum left arm + champagne-gold right arm, gold bezel, orbit line and Vega star. |
+| [`app/static/img/vega-logo.png`](../app/static/img/vega-logo.png) | Primary illustrated logo mark, 256×256 PNG with transparent rounded corners. Winged four-point star, orbit and constellation dots on an obsidian-to-amethyst jewel tile with a champagne-gold bezel. No letters, no text. |
+| [`app/static/img/vega-favicon.png`](../app/static/img/vega-favicon.png) | 64×64 browser favicon PNG. |
 | [`app/static/img/vega-touch-icon.png`](../app/static/img/vega-touch-icon.png) | 180×180 Apple touch icon on obsidian `#070516`. |
-| [`docs/assets/vega-logo.svg`](assets/vega-logo.svg) | Copy of the primary logo for docs, banner and README use. |
+| [`docs/assets/vega-logo.png`](assets/vega-logo.png) | 512×512 copy of the primary logo for docs, banner and README use. |
 | [`docs/assets/banner.webp`](assets/banner.webp) | 1280×640 repository banner. |
 | [`docs/assets/brand-sheet.webp`](assets/brand-sheet.webp) | 1280×920 brand sheet (this page). |
 
 Clear space: keep at least half the tile's corner radius (roughly 8 px at 64 px) clear on all sides.
-Minimum sizes: 16 px for the favicon/tab mark, 20 px for the attribution plaque, 28 px in a header lockup.
-Do not recolor, rotate, outline, crop, add effects to or rebuild the mark; the gradient IDs live in the SVG
-and the app includes it via `<img>` so multiple instances never collide.
+Minimum sizes: 16 px for the favicon, 18 px in the attribution bar, 28 px in a header lockup.
+Do not recolor, rotate, trace, outline, crop or add effects inside the tile; use the PNG files as supplied
+with CSS `border-radius` and a soft drop shadow only.
 
 ## Lockup and wordmark
 
-- **Mark + serif wordmark.** The logo tile sits to the left of the product or site name in the header.
+- **Mark + serif wordmark.** The illustrated logo tile sits to the left of the product or site name in the
+  header. On hover the mark lifts and tilts by a degree or two.
 - **Wordmark stack:** `"Playfair Display", "Didot", "Bodoni MT", "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif` (CSS variable `--brand-serif`), weight 700, near-zero tracking.
-- **Rebranding:** the editable `site_name` setting changes only the wordmark text. The Vega mark, “Powered by Vega” plaque and repository link are fixed (`VEGA_NAME`, `VEGA_REPO_URL` in `app/config.py`).
-- **Interface:** system sans stack with tight tracking on display headings; **code/keys:** system monospace.
+- **Interface typography (self-hosted, OFL 1.1):** **Space Grotesk** for UI and display headings, **JetBrains Mono** for code, keys and small labels, **Playfair Display** for the wordmark and Christmas display type. Fonts are bundled in `app/static/fonts/` with their OFL license texts; there is no CDN or build step.
+- **Icons (self-hosted, MIT):** the SVG symbol sprite in `app/templates/_icons.html` is built from **Tabler Icons** (`app/static/icons/LICENSE-Tabler.txt`). Attribution details are in [`THIRD-PARTY.md`](THIRD-PARTY.md).
+- **Rebranding:** the editable `site_name` setting changes only the wordmark text. The Vega mark, bottom
+  “Powered by Vega” attribution and repository link are fixed (`VEGA_NAME`, `VEGA_REPO_URL` in `app/config.py`).
 
 ## Palette
 
 | Token | Hex | Role |
 |---|---|---|
-| Obsidian | `#070516` | Jewel tile base, dark surfaces, plaque fill |
-| Amethyst | `#2C1C86` | Jewel tile depth, plaque gradient end |
+| Obsidian | `#070516` | Jewel tile base, dark surfaces, sidebar |
+| Amethyst | `#2C1C86` | Jewel tile depth, dark accent |
 | Vega Indigo | `#5B5BF0` | Primary accent, focus rings, links |
-| Platinum | `#F4F6FF` | Left V arm, light text on dark |
-| Champagne | `#F4D88A` | Right V arm highlight, gold text gradient |
-| Antique Gold | `#C9963A` | Bezel, borders, plaque rim |
+| Cyber Cyan | `#22D3EE` | Secondary highlight, gradient tails, aurora glow |
+| Champagne | `#F4D88A` | Star and wing highlights |
+| Antique Gold | `#C9963A` | Bezel, borders, wordmark accent |
+| Platinum | `#F4F6FF` | Light text on dark surfaces |
 
-Gold gradient stops used on rims and serif gold text: `#fff8dc → #efd287 → #c08c34 → #f7e3a6 → #b07d26`.
-The Christmas theme swaps the plaque and sidebar fill to pine green (`#24584a → #1b463a → #123128`) while
-keeping the same gold rim, logo and typography.
+Gold gradient stops used on the mark rim: `#fff8dc → #efd287 → #c08c34 → #f7e3a6 → #b07d26`.
+The Christmas theme swaps to a winter-lodge palette (pine `#2C6353`, cranberry `#9E2B33`, antique gold
+`#B8912F`) while keeping the same illustrated mark and bottom attribution bar.
 
-## “Powered by Vega” attribution plaque
+## Minimal bottom attribution
 
-The plaque is a rounded obsidian-to-amethyst pill with a multi-stop gold bezel, a 21 px logo tile, small-caps
-`POWERED BY`, a serif gold-gradient `VEGA` and the gold GitHub mark. On hover a soft shine sweeps across it.
+Attribution is intentionally quiet and lives **only at the bottom of each page**:
 
-- **Always include the partial** `app/templates/_vega_attrib.html`; never hand-write or restyle the plaque.
-- **Keep it a link** to <https://github.com/Kae1en/vega> with visible text `Powered by Vega` and the logo.
-- **Placement:** top header of every page (public site, chat, docs, models, sign-in/sign-up, portal, admin).
-  The public footer adds a smaller logo + `Powered by Vega` link; admin and portal sidebars carry a gold-framed
-  `Powered by Vega · GitHub` plaque.
-- **Responsive:** below 920 px the plaque tightens (GitHub icon hidden, smaller logo/type); below 520 px the
-  logo and wordmark compact; below 340 px the site name hides so the mark and plaque stay readable at 320 px.
-  It is never hidden, faded, clipped or moved off-screen.
-- **Themes:** one plaque on light and dark; pine-green variant on Christmas.
+- a compact rounded bar with the 20 px logo mark, `Powered by` + serif **Vega** (`Powered by Vega`, linked
+  to the repository), and an **icon-only GitHub link** (no repository name or URL text) with an accessible
+  label and tooltip;
+- placed at the bottom of the public footer, below portal/admin content (`.app-foot`), and at the bottom of
+  every auth page (`.auth-foot`);
+- top headers and sidebars carry only the Vega logo mark next to the site name — no top attribution plaque.
+
+- **Always include the partial** `app/templates/_vega_attrib.html` at the bottom of every page; never
+  hand-write or restyle the attribution bar.
+- **Keep both links** pointing to <https://github.com/Kae1en/vega>. The repository link is icon-only by
+  design; the visible text “Powered by Vega” is still present and linked.
+- **Themes:** the bar uses theme surface variables on light, dark and Christmas; it is never hidden, faded,
+  clipped or moved off-screen.
+- **Responsive:** the bar is compact by default and wraps cleanly at 320 px.
 
 ### Do / Don't
 
 | Do | Don't |
 |---|---|
-| Use the SVG at its natural aspect ratio. | Recolor, trace, stretch or add a drop-shadow inside the tile. |
+| Use the illustrated PNG mark at its natural aspect ratio. | Recolor, trace, stretch or add a drop shadow inside the tile. |
 | Keep the logo beside the product name in every top header. | Replace the logo with text, an emoji or a plain letter. |
-| Keep the full “Powered by Vega” plaque visible and linked. | Hide, shrink to unreadable, truncate or unlink the plaque. |
+| Keep the bottom “Powered by Vega” bar and icon-only repo link visible. | Hide, shrink to unreadable, truncate or unlink the attribution. |
 | Let `site_name` change the wordmark. | Let rebranding remove the Vega mark or repo link. |
-| Use the palette above for new brand-adjacent UI. | Introduce competing accent colors around the plaque. |
+| Use the palette and microanimations above for new UI. | Add heavy motion that ignores `prefers-reduced-motion`. |
+
+## Motion
+
+Microanimations are subtle and purposeful: an animated hero gradient, drifting aurora, pulsing status and
+“Free” dots, button sheen, nav underline sweep, card lift, theme-icon pop, scroll reveal for below-the-fold
+blocks, and a status ring. All motion is disabled or reduced under `prefers-reduced-motion: reduce`.
 
 ## License
 
 The brand assets are part of Vega and are licensed under the **Apache License, Version 2.0** subject to the
 **Vega Additional Attribution and Brand-Retention Terms** in [`LICENSE`](../LICENSE); see also
-[`NOTICE`](../NOTICE), [`ATTRIBUTION.md`](../ATTRIBUTION.md) and [`IMAGE-LICENSES.md`](IMAGE-LICENSES.md).
+[`NOTICE`](../NOTICE), [`ATTRIBUTION.md`](../ATTRIBUTION.md), [`THIRD-PARTY.md`](THIRD-PARTY.md) and
+[`IMAGE-LICENSES.md`](IMAGE-LICENSES.md).

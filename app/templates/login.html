@@ -8,14 +8,14 @@
   <script nonce="{{ csp_nonce }}">
     try { var t = localStorage.getItem("gw_theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}
   </script>
-  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', path='img/vega-logo.svg') }}">
+  <link rel="icon" type="image/png" href="{{ url_for('static', path='img/vega-favicon.png') }}">
   <link rel="apple-touch-icon" href="{{ url_for('static', path='img/vega-touch-icon.png') }}">
   <link rel="stylesheet" href="{{ url_for('static', path='css/app.css') }}?v={{ v }}">
 </head>
 <body class="auth-page">
-  <a class="auth-home" href="/" title="{{ _('Back to public site') }}" aria-label="{{ _('Back to public site') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+  {% include "_icons.html" %}
+  <a class="auth-home" href="/" title="{{ _('Back to public site') }}" aria-label="{{ _('Back to public site') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-left"/></svg></a>
   <div class="auth-tools">
-    {% include "_vega_attrib.html" %}
     {% include "_theme_cycle.html" %}
   </div>
   <div class="login-wrap">
@@ -37,6 +37,7 @@
       <p class="sub" style="text-align:center;margin:16px 0 0"><a href="/">{{ _('← Back to {site}', site=site_name) }}</a></p>
     </form>
   </div>
+  <footer class="auth-foot">{% include "_vega_attrib.html" %}</footer>
   <div id="toasts" aria-live="polite"></div>
   <script src="/i18n.js?lang={{ lang }}&amp;v={{ v }}"></script>
   <script src="{{ url_for('static', path='js/common.js') }}?v={{ v }}"></script>

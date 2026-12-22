@@ -11,15 +11,17 @@ You **may**:
 - modify, extend, self-host and redistribute Vega;
 - reimplement it or build a derivative product;
 - change the product name shown on the landing page and in the `site_name` setting;
-- change colors, layout, features, copy and branding around the required identity.
+- change colors, layout, features, copy and branding around the required identity;
+- show the repository link as an icon-only link (for example a GitHub icon with an accessible label),
+  without printing the repository name as visible text.
 
 You **must** keep the Vega identity visible:
 
 - **Top header on every page** (public site, chat, docs, models, sign-in/sign-up, customer portal, admin
-  panel): the **Vega logo** next to your product/site name, and a visible **“Powered by Vega”** link to
-  <https://github.com/Kae1en/vega>.
-- **Public footer** (or equivalent attribution area): a visible link to
-  <https://github.com/Kae1en/vega>.
+  panel): the **Vega logo** (illustrated winged-star mark) next to your product/site name.
+- **Bottom attribution area on every page**: the **Vega logo**, a visible **“Powered by Vega”** link to
+  <https://github.com/Kae1en/vega>, and a repository link to <https://github.com/Kae1en/vega> (the
+  “Powered by Vega” link itself can serve as the repository link; the icon-only link is additional).
 - **Files**: keep `LICENSE`, `NOTICE` and `ATTRIBUTION.md`, plus all copyright and license notices in source
   files and the Vega attribution markup in templates/components.
 
@@ -35,34 +37,48 @@ You **must not**:
 ## Where this lives in the code
 
 - Brand identity constants: `VEGA_NAME` and `VEGA_REPO_URL` in `app/config.py`.
-- Vega logo mark partial: `app/templates/_vega_mark.html` and `app/static/img/vega-logo.svg`.
-- Attribution pill partial: `app/templates/_vega_attrib.html`.
-- Used in every base layout: `public_base.html`, `portal_base.html`, `base.html` (admin),
-  `portal_auth_base.html`, `login.html`, and the shared `_app_topbar.html`.
-- The editable `site_name` setting changes your product name only; the logo, attribution pill and
-  repository link are fixed and are not tied to `site_name`.
+- Vega logo mark partial: `app/templates/_vega_mark.html` and `app/static/img/vega-logo.png`
+  (favicon `app/static/img/vega-favicon.png`, touch icon `app/static/img/vega-touch-icon.png`).
+- Bottom attribution partial: `app/templates/_vega_attrib.html` (minimal “Powered by Vega” link + logo mark,
+  plus an icon-only repository link).
+- Included at the bottom of every base layout: `public_base.html` (public footer), `portal_base.html`
+  and `base.html` (`.app-foot` below page content), `portal_auth_base.html` and `login.html` (`.auth-foot`).
+  Top headers carry only the Vega logo mark next to the product name.
+- The editable `site_name` setting changes your product name only; the logo, attribution and repository
+  links are fixed and are not tied to `site_name`.
 - `tests/test_branding.py` checks that the required identity stays visible even after `site_name` is changed.
 
 ## Example markup
 
 ```html
-<!-- Top header: your name with the Vega logo, plus the required attribution -->
+<!-- Top header: your name with the Vega logo mark -->
 <a class="brand" href="/">
-  <!-- Vega logo/mark -->
-  <span class="brand-mark vega-mark" aria-hidden="true"><!-- stylized V mark --></span>
+  <span class="brand-mark vega-mark" aria-hidden="true">
+    <img class="vega-mark-img" src="/static/img/vega-logo.png" alt="" width="64" height="64">
+  </span>
   <span>Your Product Name</span>
 </a>
-<a class="vega-attrib" href="https://github.com/Kae1en/vega" target="_blank" rel="noopener noreferrer">
-  Powered by <strong>Vega</strong>
-</a>
+
+<!-- Bottom of every page: minimal attribution + icon-only repository link -->
+<div class="vega-attrib-bar">
+  <a class="vega-attrib" href="https://github.com/Kae1en/vega" target="_blank" rel="noopener noreferrer"
+     aria-label="Powered by Vega">
+    <img class="vega-attrib-mark" src="/static/img/vega-logo.png" alt="" width="20" height="20">
+    <span class="vega-attrib-text">Powered by <strong>Vega</strong></span>
+  </a>
+  <a class="vega-gh-link" href="https://github.com/Kae1en/vega" target="_blank" rel="noopener noreferrer"
+     aria-label="Vega repository" title="Vega repository">
+    <!-- GitHub icon -->
+  </a>
+</div>
 ```
 
 ## If you reimplement or rebrand
 
 The terms apply to the resulting product and interfaces if it uses Vega's code, templates, styles or
-substantial portions of them — even if the codebase or brand name is changed. Add the Vega logo,
-“Powered by Vega” link and repository link to the top header of every page, and link the repository in the
-public footer.
+substantial portions of them — even if the codebase or brand name is changed. Keep the Vega logo in the top
+header of every page, and add the minimal “Powered by Vega” attribution and repository link to the bottom
+of every page.
 
 The same terms cover the screenshots, banner and documentation images under `docs/`; see
 [`docs/IMAGE-LICENSES.md`](docs/IMAGE-LICENSES.md) for image-specific details.

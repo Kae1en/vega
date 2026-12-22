@@ -8,7 +8,7 @@
 
   <form class="pub-search" action="/chat" method="get">
     <input type="hidden" name="web" value="1">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>
     <input class="input" type="search" name="q" placeholder="{{ _('Search the web and ask an AI…') }}" autocomplete="off" aria-label="{{ _('Search the web and ask an AI') }}">
     <button class="btn primary" type="submit">{{ _('Search') }}</button>
   </form>
@@ -86,15 +86,15 @@
 <section class="pub-section">
   <div class="pub-stats">
     <div class="card pub-stat">
-      <span class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></span>
+      <span class="stat-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cube"/></svg></span>
       <div><div class="value">{{ catalog|length }}</div><div class="label">{{ _('Models available') }}</div></div>
     </div>
     <div class="card pub-stat">
-      <span class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2.2"/><circle cx="19" cy="5" r="2.2"/><circle cx="19" cy="19" r="2.2"/><path d="M7 11l10-5M7 13l10 5"/></svg></span>
+      <span class="stat-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-channels"/></svg></span>
       <div><div class="value">{{ provider_count }}</div><div class="label">{{ _('Providers behind one endpoint') }}</div></div>
     </div>
     <div class="card pub-stat">
-      <span class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>
+      <span class="stat-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bolt"/></svg></span>
       <div><div class="value">{{ free_count }}</div><div class="label">{{ _('Free models ($0 per token)') }}</div></div>
     </div>
   </div>
@@ -150,32 +150,32 @@
   </div>
   <div class="pub-features">
     <div class="card card-pad">
-      <span class="feat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6M13 4l-2 16"/></svg></span>
+      <span class="feat-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-code"/></svg></span>
       <h3>{{ _('OpenAI-compatible') }}</h3>
       <p>{{ _('Point any OpenAI SDK or client at {endpoint}. Chat, completions and embeddings.', endpoint='<code>/v1</code>')|safe }}</p>
     </div>
     <div class="card card-pad">
-      <span class="feat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 01-3 3H3"/></svg></span>
+      <span class="feat-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-refresh"/></svg></span>
       <h3>{{ _('Automatic failover') }}</h3>
       <p>{{ _('Channels are tried by priority and weight; broken ones are skipped and auto-disabled.') }}</p>
     </div>
     <div class="card card-pad">
-      <span class="feat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg></span>
+      <span class="feat-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-world"/></svg></span>
       <h3>{{ _('Web search') }}</h3>
       <p>{{ _('Search the web from the chat or through {endpoint}, then answer with citations.', endpoint='<code>POST /v1/search</code>')|safe }}</p>
     </div>
     <div class="card card-pad">
-      <span class="feat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg></span>
+      <span class="feat-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-key"/></svg></span>
       <h3>{{ _('Keys & quotas') }}</h3>
       <p>{{ _('Per-key USD quota, requests-per-minute limit, expiry and model allow-lists.') }}</p>
     </div>
     <div class="card card-pad">
-      <span class="feat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>
+      <span class="feat-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bolt"/></svg></span>
       <h3>{{ _('Streaming') }}</h3>
       <p>{{ _('Server-sent events pass straight through, with usage accounting on every stream.') }}</p>
     </div>
     <div class="card card-pad">
-      <span class="feat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+      <span class="feat-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg></span>
       <h3>{{ _('Usage tracking') }}</h3>
       <p>{{ _('Token counts, cost per request, latency and channel health in the admin dashboard.') }}</p>
     </div>

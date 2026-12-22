@@ -13,15 +13,15 @@
       if (new URLSearchParams(location.search).get("xmas") === "1") document.documentElement.setAttribute("data-theme", "christmas");
     } catch (e) {}
   </script>
-  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', path='img/vega-logo.svg') }}">
+  <link rel="icon" type="image/png" href="{{ url_for('static', path='img/vega-favicon.png') }}">
   <link rel="apple-touch-icon" href="{{ url_for('static', path='img/vega-touch-icon.png') }}">
   <link rel="stylesheet" href="{{ url_for('static', path='css/app.css') }}?v={{ v }}">
 </head>
 <body class="pub">
+  {% include "_icons.html" %}
   <header class="pub-top">
     <div class="pub-wrap pub-top-in">
       <a class="brand pub-brand" href="/">{% include "_vega_mark.html" %}<span>{{ site_name }}</span></a>
-      {% include "_vega_attrib.html" %}
       <nav class="pub-nav" aria-label="{{ _('Main navigation') }}">
         <a href="/models" class="{{ 'active' if active == 'models' }}">{{ _('Models') }}</a>
         <a href="/chat" class="{{ 'active' if active == 'chat' }}">{{ _('Chat') }}</a>
@@ -42,10 +42,10 @@
     <div class="pub-drawer" id="pub-drawer" hidden>
       <div class="pub-wrap pub-drawer-in">
         <nav class="pub-drawer-nav" aria-label="{{ _('Main navigation') }}">
-          <a class="pub-drawer-link {{ 'active' if active == 'models' }}" href="/models"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span>{{ _('Models') }}</span></a>
-          <a class="pub-drawer-link {{ 'active' if active == 'chat' }}" href="/chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>{{ _('Chat') }}</span></a>
-          <a class="pub-drawer-link {{ 'active' if active == 'search' }}" href="/chat?web=1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg><span>{{ _('Web search') }}</span></a>
-          <a class="pub-drawer-link {{ 'active' if active == 'docs' }}" href="/docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>{{ _('API docs') }}</span></a>
+          <a class="pub-drawer-link {{ 'active' if active == 'models' }}" href="/models"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cube"/></svg><span>{{ _('Models') }}</span></a>
+          <a class="pub-drawer-link {{ 'active' if active == 'chat' }}" href="/chat"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chat"/></svg><span>{{ _('Chat') }}</span></a>
+          <a class="pub-drawer-link {{ 'active' if active == 'search' }}" href="/chat?web=1"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-world"/></svg><span>{{ _('Web search') }}</span></a>
+          <a class="pub-drawer-link {{ 'active' if active == 'docs' }}" href="/docs"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg><span>{{ _('API docs') }}</span></a>
         </nav>
         <div class="pub-drawer-section">
           {% if portal_user %}
@@ -102,11 +102,10 @@
       </div>
       <div class="pub-foot-bottom">
         <span>{{ site_name }} · {{ _('OpenAI-compatible AI gateway') }}</span>
-        <span class="pub-foot-links">
-          <a class="vega-foot-link" href="{{ vega_repo_url }}" target="_blank" rel="noopener noreferrer"><img class="vega-foot-logo" src="{{ url_for('static', path='img/vega-logo.svg') }}" alt="" width="32" height="32"><span>Powered by {{ vega_name }}</span></a>
-          <a href="{{ vega_repo_url }}" target="_blank" rel="noopener noreferrer">{{ vega_repo_url|replace('https://', '') }}</a>
+        <div class="pub-foot-end">
           <a href="/login">{{ _('Admin sign in') }}</a>
-        </span>
+          {% include "_vega_attrib.html" %}
+        </div>
       </div>
     </div>
   </footer>

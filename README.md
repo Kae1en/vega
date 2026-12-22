@@ -24,11 +24,12 @@ More in the gallery: [public site & auth](docs/SCREENSHOTS.md#public-site) ·
 
 ## Brand
 
-![Vega brand sheet — logo, lockup, attribution plaque, palette and typography](docs/assets/brand-sheet.webp)
+![Vega brand sheet — illustrated logo, lockup, bottom attribution, palette and typography](docs/assets/brand-sheet.webp)
 
-Obsidian, amethyst and champagne gold: a jewel-tile faceted **V** with the Vega star, serif wordmark and
-gold-framed “Powered by Vega” plaque. Logo files, palette, typography and usage rules:
-[docs/BRAND.md](docs/BRAND.md).
+Obsidian, amethyst, cyber cyan and champagne gold: an illustrated winged-star emblem on a jewel tile,
+serif wordmark, minimal cybercore surfaces and a quiet bottom “Powered by Vega” attribution with an
+icon-only repository link. Logo files, palette, typography and usage rules: [docs/BRAND.md](docs/BRAND.md) ·
+Third-party font and icon licenses: [docs/THIRD-PARTY.md](docs/THIRD-PARTY.md).
 
 Stack: FastAPI, SQLAlchemy + SQLite, httpx, Jinja2 templates, vanilla JS. No CDN, no build step. Built and
 tested on CPython 3.13+.
@@ -348,9 +349,9 @@ app/routers/portal_api.py  /account/api/* (JSON)
 app/routers/pages.py       public pages, admin login and admin pages
 app/routers/portal_pages.py /signin, /signup, OAuth/email auth and /dashboard pages
 app/templates/             Jinja2 templates
-app/static/                local CSS, flags and per-page JS
+app/static/                local CSS, fonts, flags, icons and per-page JS
 tests/                     self-contained test suites (temp DB, mock OAuth/SMTP)
-docs/                      screenshot gallery, brand guide, image licenses, banner assets
+docs/                      screenshot gallery, brand guide, image and third-party licenses, banner assets
 ```
 
 ## Testing
@@ -393,15 +394,17 @@ see [LICENSE](LICENSE), [NOTICE](NOTICE) and [ATTRIBUTION.md](ATTRIBUTION.md). T
 You may modify, reimplement and rebrand the landing page/product name (`site_name` in Settings). However,
 every deployed copy and derivative work must keep the Vega identity visible:
 
-- the **Vega logo** next to the product/site name in the top header of every page;
-- a visible **“Powered by Vega”** link to <https://github.com/Kae1en/vega> in the top header of every page;
-- a visible repository link in the public footer;
+- the **Vega logo** (illustrated winged-star mark) next to the product/site name in the top header of every
+  page;
+- a minimal bottom attribution area on every page with the **Vega logo**, a visible **“Powered by Vega”**
+  link to <https://github.com/Kae1en/vega>, and a repository link (an icon-only GitHub link with an
+  accessible label is fine — the repository name need not appear as visible text);
 - the `LICENSE`, `NOTICE` and `ATTRIBUTION.md` files and all source notices.
 
-The logo, attribution pill and repository link must not be removed, hidden, obscured or disabled on mobile or
-any theme. The app hardcodes the Vega identity (`VEGA_NAME`, `VEGA_REPO_URL` in `app/config.py`) separately
-from the editable `site_name` so rebranding the landing page cannot remove it. `tests/test_branding.py`
-verifies this on every interface.
+The logo, bottom attribution bar and repository link must not be removed, hidden, obscured or disabled on
+mobile or any theme. The app hardcodes the Vega identity (`VEGA_NAME`, `VEGA_REPO_URL` in `app/config.py`)
+separately from the editable `site_name` so rebranding the landing page cannot remove it.
+`tests/test_branding.py` verifies this on every interface.
 
 Screenshots, banner, brand sheet and logo assets under `docs/` are licensed under the same Apache 2.0 terms
 with Vega attribution and brand-retention — see [docs/IMAGE-LICENSES.md](docs/IMAGE-LICENSES.md) and

@@ -5,7 +5,6 @@
   </button>
   <a class="brand app-topbar-brand" href="/" title="{{ _('Back to public site') }}">{% include "_vega_mark.html" %}<span>{{ site_name }}</span></a>
   <span class="app-topbar-title">{{ topbar_title }}</span>
-  {% include "_vega_attrib.html" %}
   <div class="app-topbar-lang">
     {% if topbar_scope == "admin" %}
     <form class="lang-switch topbar-lang" method="post" action="/admin/language">

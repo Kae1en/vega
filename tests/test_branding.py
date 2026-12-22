@@ -61,16 +61,28 @@ def check(cond: bool, label: str) -> None:
 
 
 def has_attribution(html: str) -> bool:
+    """Minimal bottom attribution: logo + Powered by Vega + icon-only repo link."""
     return (
         'class="vega-attrib"' in html
         and "Powered by" in html
         and "<strong>Vega</strong>" in html
-        and config.VEGA_REPO_URL in html
+        and 'class="vega-gh-link"' in html
+        and html.count(config.VEGA_REPO_URL) >= 2
+        and "img/vega-logo.png" in html
     )
 
 
 def has_logo(html: str) -> bool:
-    return 'class="brand-mark vega-mark"' in html and 'class="vega-v"' in html
+    return 'class="brand-mark vega-mark"' in html and 'class="vega-mark-img"' in html and "img/vega-logo.png" in html
+
+
+def has_icon_only_repo_link(html: str) -> bool:
+    """The GitHub link is icon-only: no 'GitHub' or repo URL as visible text."""
+    gh = re.search(r'<a class="vega-gh-link"[^>]*>(.*?)</a>', html, re.S)
+    if not gh:
+        return False
+    inner = re.sub(r"<svg.*?</svg>", "", gh.group(1), flags=re.S).strip()
+    return inner == "" and config.VEGA_REPO_URL in gh.group(0) and "aria-label=" in gh.group(0)
 
 
 try:
@@ -84,6 +96,8 @@ try:
     check(license_text.lstrip().startswith("Apache License"), "LICENSE starts with the Apache License")
     check("Version 2.0, January 2004" in license_text, "LICENSE is Apache License 2.0")
     check("VEGA ADDITIONAL ATTRIBUTION AND BRAND-RETENTION TERMS" in license_text, "LICENSE carries the additional Vega terms")
+    check("Non-removable top header identity" not in license_text, "LICENSE no longer requires a top-header attribution plaque")
+    check("bottom of the page" in license_text and "icon-only" in license_text, "LICENSE requires bottom attribution and allows an icon-only repo link")
     check(config.VEGA_NAME == "Vega", "Vega brand name constant is fixed")
     check(config.VEGA_REPO_URL == "https://github.com/Kae1en/vega", "Vega repository URL constant is the canonical repo")
     for name, text in (("LICENSE", license_text), ("NOTICE", notice_text), ("ATTRIBUTION.md", attribution_text)):
@@ -93,6 +107,7 @@ try:
     check("MIT License" not in license_text and "MIT License" not in readme and "MIT License" not in contributing, "MIT references are gone")
     check("Apache License 2.0" in readme and config.VEGA_REPO_URL in readme, "README documents Apache 2.0 and the repository")
     check("Apache License, Version 2.0" in contributing, "CONTRIBUTING documents the new license")
+    check("attribution plaque" not in readme and "attribution pill" not in contributing, "README/CONTRIBUTING use the new bottom-attribution wording")
 
     image_licenses = ROOT / "docs" / "IMAGE-LICENSES.md"
     check(image_licenses.is_file(), "docs/IMAGE-LICENSES.md exists")
@@ -111,13 +126,16 @@ try:
     )
     check(
         (ROOT / "docs" / "assets" / "brand-sheet.webp").is_file()
-        and (ROOT / "docs" / "assets" / "vega-logo.svg").is_file(),
+        and (ROOT / "docs" / "assets" / "vega-logo.png").is_file(),
         "brand sheet and docs logo assets exist",
     )
     check(
-        "vega-logo.svg" in brand_text and "vega-touch-icon.png" in brand_text and "Powered by Vega" in brand_text,
-        "brand guide covers logo, touch icon and plaque",
+        "vega-logo.png" in brand_text and "vega-favicon.png" in brand_text
+        and "vega-touch-icon.png" in brand_text and "Powered by Vega" in brand_text,
+        "brand guide covers logo, favicon, touch icon and attribution",
     )
+    check("winged" in brand_text.lower() and "Space Grotesk" in brand_text and "Tabler" in brand_text,
+        "brand guide describes the illustrated logo and local fonts/icons")
     check(
         "#070516" in brand_text and "#C9963A" in brand_text and "Playfair Display" in brand_text,
         "brand guide documents palette and typography",
@@ -127,83 +145,130 @@ try:
         "brand guide names license and repository",
     )
     check(
-        "brand sheet" in image_text.lower() and "vega-logo.svg" in image_text and "touch icon" in image_text.lower(),
+        "brand sheet" in image_text.lower() and "vega-logo.png" in image_text and "touch icon" in image_text.lower(),
         "image license covers logo and brand assets",
     )
-    app_logo = (ROOT / "app" / "static" / "img" / "vega-logo.svg").read_text(encoding="utf-8")
-    docs_logo = ROOT / "docs" / "assets" / "vega-logo.svg"
+    app_logo = (ROOT / "app" / "static" / "img" / "vega-logo.png")
+    docs_logo = ROOT / "docs" / "assets" / "vega-logo.png"
     check(
-        docs_logo.is_file() and app_logo == docs_logo.read_text(encoding="utf-8"),
-        "docs logo copy matches the app logo",
+        docs_logo.is_file() and app_logo.read_bytes().startswith(b"\x89PNG") and docs_logo.read_bytes().startswith(b"\x89PNG"),
+        "Vega logo is a PNG and the docs copy exists",
     )
+    check(not (ROOT / "app" / "static" / "img" / "vega-logo.svg").exists(), "obsolete V-tile SVG logo is removed")
+    check((ROOT / "app" / "static" / "img" / "vega-favicon.png").is_file(), "Vega PNG favicon exists")
     check((ROOT / "app" / "static" / "img" / "vega-touch-icon.png").is_file(), "Vega touch icon exists")
+    third_party = ROOT / "docs" / "THIRD-PARTY.md"
+    third_text = third_party.read_text(encoding="utf-8") if third_party.is_file() else ""
+    check(third_party.is_file() and "OFL" in third_text and "Tabler Icons" in third_text and "MIT" in third_text,
+        "third-party font and icon licenses are documented")
+    check("THIRD-PARTY.md" in brand_text and "THIRD-PARTY.md" in readme, "BRAND and README link third-party licenses")
     gallery = (ROOT / "docs" / "SCREENSHOTS.md").read_text(encoding="utf-8") if (ROOT / "docs" / "SCREENSHOTS.md").is_file() else ""
     shots = re.findall(r"screenshots/([a-z0-9-]+\.webp)", gallery)
     check(len(shots) >= 40 and all((ROOT / "docs" / "screenshots" / s).is_file() for s in shots), "gallery screenshots exist")
     check("public-home.webp" in gallery and "admin-dashboard.webp" in gallery and "mobile-admin.webp" in gallery, "gallery covers public, admin and mobile UI")
 
     print("== source templates and CSS")
-    for name in ("public_base.html", "portal_base.html", "base.html", "portal_auth_base.html", "login.html", "_app_topbar.html"):
-        src = (ROOT / "app" / "templates" / name).read_text(encoding="utf-8")
-        has_attrib = "_vega_attrib.html" in src or "_app_topbar.html" in src
-        check(has_attrib, f"{name} includes the Vega attribution")
-    for name in ("public_base.html", "portal_base.html", "base.html", "login.html", "_app_topbar.html"):
-        src = (ROOT / "app" / "templates" / name).read_text(encoding="utf-8")
-        check("_vega_mark.html" in src, f"{name} uses the Vega logo mark")
-    css = (ROOT / "app" / "static" / "css" / "app.css").read_text(encoding="utf-8")
-    check("--brand-serif" in css and "Playfair Display" in css, "CSS defines the serif brand wordmark stack")
-    check("border-box" in css and ".vega-attrib" in css, "CSS draws the gold-framed attribution plaque")
-    mark_src = (ROOT / "app" / "templates" / "_vega_mark.html").read_text(encoding="utf-8")
-    attrib_src = (ROOT / "app" / "templates" / "_vega_attrib.html").read_text(encoding="utf-8")
-    check("vega-logo.svg" in mark_src and "vega-logo.svg" in attrib_src, "logo mark and plaque use the Vega logo SVG")
     for name in ("public_base.html", "portal_base.html", "base.html", "portal_auth_base.html", "login.html"):
         src = (ROOT / "app" / "templates" / name).read_text(encoding="utf-8")
-        check(
-            "vega-touch-icon.png" in src and 'name="theme-color"' in src,
-            f"{name} sets the touch icon and theme color",
-        )
-    check(not re.search(r"\.vega-attrib\s*\{[^}]*display\s*:\s*none", css), "CSS does not hide the attribution pill")
+        check("_vega_attrib.html" in src, f"{name} includes the bottom Vega attribution")
+        check('href="#i-' in src or "_icons.html" in src, f"{name} loads the local icon sprite")
+        check("vega-logo.svg" not in src and "vega-favicon.png" in src, f"{name} uses the PNG favicon")
+        check("fonts.googleapis" not in src and "cdn." not in src, f"{name} has no CDN references")
+    topbar_src = (ROOT / "app" / "templates" / "_app_topbar.html").read_text(encoding="utf-8")
+    check("_vega_attrib.html" not in topbar_src and "Powered by" not in topbar_src, "app top bar has no attribution plaque")
+    for name in ("public_base.html", "portal_base.html", "base.html", "login.html"):
+        src = (ROOT / "app" / "templates" / name).read_text(encoding="utf-8")
+        check("_vega_mark.html" in src, f"{name} uses the Vega logo mark")
+    for name in ("portal_base.html", "base.html", "login.html", "portal_auth_base.html"):
+        src = (ROOT / "app" / "templates" / name).read_text(encoding="utf-8")
+        check("vega-touch-icon.png" in src and 'name="theme-color"' in src, f"{name} sets the touch icon and theme color")
+    for name in ("base.html", "portal_base.html"):
+        src = (ROOT / "app" / "templates" / name).read_text(encoding="utf-8")
+        check('class="app-foot"' in src and "_vega_attrib.html" in src, f"{name} places attribution in the bottom app footer")
+        check("vega-side-link" not in src and "Powered by" not in src, f"{name} sidebar has no attribution link")
+        check('include "_icons.html"' in src, f"{name} includes the local icon sprite")
+    css = (ROOT / "app" / "static" / "css" / "app.css").read_text(encoding="utf-8")
+    check("--brand-serif" in css and "Playfair Display" in css, "CSS defines the serif brand wordmark stack")
+    check("@font-face" in css and "../fonts/space-grotesk.woff2" in css and "../fonts/jetbrains-mono.woff2" in css,
+        "CSS self-hosts Space Grotesk and JetBrains Mono")
+    check("fonts.googleapis" not in css and "fonts.gstatic" not in css, "CSS has no CDN font imports")
+    check(".vega-attrib" in css and ".vega-gh-link" in css and ".app-foot" in css and ".auth-foot" in css,
+        "CSS styles the minimal bottom attribution and footers")
+    check("prefers-reduced-motion" in css, "CSS respects reduced motion for microanimations")
+    mark_src = (ROOT / "app" / "templates" / "_vega_mark.html").read_text(encoding="utf-8")
+    attrib_src = (ROOT / "app" / "templates" / "_vega_attrib.html").read_text(encoding="utf-8")
+    check("vega-logo.png" in mark_src and "vega-mark-img" in mark_src, "logo mark uses the illustrated PNG logo")
+    check("vega-logo.png" in attrib_src and "vega-attrib" in attrib_src and "vega-gh-link" in attrib_src,
+        "attribution partial has the logo, Powered by Vega and icon-only GitHub link")
+    check("GitHub" not in attrib_src.replace("{{ vega_name }}", ""), "attribution partial does not print the GitHub name as visible text")
+    for f in ("space-grotesk.woff2", "jetbrains-mono.woff2", "playfair-display.woff2",
+              "OFL-SpaceGrotesk.txt", "OFL-JetBrainsMono.txt", "OFL-PlayfairDisplay.txt"):
+        check((ROOT / "app" / "static" / "fonts" / f).is_file(), f"local font asset {f} exists")
+    check((ROOT / "app" / "static" / "icons" / "LICENSE-Tabler.txt").is_file(), "Tabler Icons license text is bundled")
+    check("symbol id=\"i-github\"" in (ROOT / "app" / "templates" / "_icons.html").read_text(encoding="utf-8"),
+        "local icon sprite includes the GitHub icon")
+    check(not re.search(r"\.vega-attrib\s*\{[^}]*display\s*:\s*none", css), "CSS does not hide the attribution bar")
     check(not re.search(r"\.vega-attrib\s*\{[^}]*visibility\s*:\s*hidden", css), "CSS does not make the attribution invisible")
     check(not re.search(r"\.vega-attrib\s*\{[^}]*opacity\s*:\s*0(?![.\d])", css), "CSS does not zero the attribution opacity")
+    check(not re.search(r"\.vega-gh-link\s*\{[^}]*display\s*:\s*none", css), "CSS does not hide the repository link")
 
     with TestClient(app) as client:
-        print("== logo asset")
-        r = client.get("/static/img/vega-logo.svg")
-        check(r.status_code == 200 and "image/svg+xml" in r.headers.get("content-type", ""), "Vega logo SVG is served locally")
-        check("<svg" in r.text and "#5b5bf0" in r.text, "Vega logo SVG has the brand mark")
-        check("vg-gold" in r.text and "vg-star" in r.text, "Vega logo SVG has the gold bezel and Vega star")
+        print("== logo asset and local static assets")
+        r = client.get("/static/img/vega-logo.png")
+        check(r.status_code == 200 and "image/png" in r.headers.get("content-type", ""), "Vega logo PNG is served locally")
+        check(r.content.startswith(b"\x89PNG") and len(r.content) > 5000, "Vega logo PNG has image data")
+        r = client.get("/static/img/vega-favicon.png")
+        check(r.status_code == 200 and "image/png" in r.headers.get("content-type", ""), "Vega favicon PNG is served locally")
         r = client.get("/static/img/vega-touch-icon.png")
         check(r.status_code == 200 and "image/png" in r.headers.get("content-type", ""), "Vega touch icon is served locally")
+        r = client.get("/static/fonts/space-grotesk.woff2")
+        check(r.status_code == 200 and len(r.content) > 1000, "Space Grotesk font is served locally")
+        r = client.get("/static/icons/LICENSE-Tabler.txt")
+        check(r.status_code == 200 and "MIT" in r.text, "Tabler Icons license is served locally")
 
         print("== public and auth pages")
         for path in ("/", "/models", "/chat", "/docs", "/signin", "/signup", "/login"):
             r = client.get(path)
             check(r.status_code == 200, f"{path} loads")
-            check(has_attribution(r.text), f"{path} shows Powered by Vega with the repo link")
+            check(has_attribution(r.text), f"{path} shows the minimal bottom attribution")
+            check(has_icon_only_repo_link(r.text), f"{path} has an icon-only repository link")
             check(has_logo(r.text), f"{path} shows the Vega logo mark")
-            check("img/vega-logo.svg" in r.text, f"{path} uses the Vega favicon")
+            check("img/vega-favicon.png" in r.text, f"{path} uses the PNG favicon")
             check("img/vega-touch-icon.png" in r.text, f"{path} links the Vega touch icon")
+            check("Powered by Vega · GitHub" not in r.text, f"{path} has no old attribution pill text")
             if path.startswith("/login") or path.startswith("/signin") or path.startswith("/signup"):
                 tools = re.search(r'<div class="auth-tools">(.*?)</div>', r.text, re.S)
-                check(bool(tools) and has_attribution(tools.group(1)), f"{path} keeps attribution in the top auth bar")
+                check(bool(tools) and "Powered by" not in tools.group(1) and "vega-attrib" not in tools.group(1),
+                    f"{path} has no attribution in the top auth tools")
+                foot = re.search(r'<footer class="auth-foot">(.*?)</footer>', r.text, re.S)
+                check(bool(foot) and has_attribution(foot.group(1)), f"{path} places attribution in the bottom auth footer")
             else:
                 header = re.search(r'<header class="pub-top">(.*?)</header>', r.text, re.S)
-                check(bool(header) and has_attribution(header.group(1)), f"{path} keeps attribution in the top header")
                 check(bool(header) and has_logo(header.group(1)), f"{path} keeps the Vega logo in the top header")
+                check(bool(header) and "Powered by" not in header.group(1) and "vega-attrib" not in header.group(1),
+                    f"{path} has no attribution in the top header")
 
         r = client.get("/")
         footer = re.search(r'<footer class="pub-foot">(.*?)</footer>', r.text, re.S)
-        check(bool(footer) and config.VEGA_REPO_URL in footer.group(1) and "Powered by Vega" in footer.group(1), "public footer links the Vega repository")
+        check(bool(footer) and config.VEGA_REPO_URL in footer.group(1) and "Powered by" in footer.group(1),
+            "public footer carries the minimal attribution")
+        check(bool(footer) and "github.com/Kae1en/vega" not in re.sub(r"<[^>]+>", "", footer.group(1)),
+            "public footer does not print the repo URL as visible text")
 
         print("== admin panel")
         r = client.post("/login", data={"username": "admin", "password": "AdminTestPassword123!"}, follow_redirects=False)
         check(r.status_code == 303, "admin can sign in")
         r = client.get("/admin")
         check(r.status_code == 200, "admin panel loads")
-        check(has_attribution(r.text) and has_logo(r.text), "admin panel shows the Vega logo and attribution")
+        check(has_attribution(r.text) and has_logo(r.text), "admin panel shows the Vega logo and bottom attribution")
+        check(has_icon_only_repo_link(r.text), "admin panel has an icon-only repository link")
         topbar = re.search(r'<header class="app-topbar">(.*?)</header>', r.text, re.S)
-        check(bool(topbar) and has_attribution(topbar.group(1)), "admin top bar keeps the attribution")
-        check("Powered by Vega · GitHub" in r.text, "admin sidebar links Powered by Vega")
+        check(bool(topbar) and "Powered by" not in topbar.group(1) and "vega-attrib" not in topbar.group(1),
+            "admin top bar has no attribution plaque")
+        main = re.search(r'<main class="main">(.*?)</main>', r.text, re.S)
+        check(bool(main) and 'class="app-foot"' in main.group(1) and "Powered by" in main.group(1),
+            "admin attribution sits at the bottom of the main content")
+        check("Powered by Vega · GitHub" not in r.text and "vega-side-link" not in r.text, "admin sidebar has no attribution link")
 
         print("== customer portal")
         portal = TestClient(app)
@@ -223,10 +288,15 @@ try:
         check(r.status_code == 303, "portal signup works")
         r = portal.get("/dashboard")
         check(r.status_code == 200, "portal dashboard loads")
-        check(has_attribution(r.text) and has_logo(r.text), "portal dashboard shows the Vega logo and attribution")
+        check(has_attribution(r.text) and has_logo(r.text), "portal dashboard shows the Vega logo and bottom attribution")
+        check(has_icon_only_repo_link(r.text), "portal dashboard has an icon-only repository link")
         topbar = re.search(r'<header class="app-topbar">(.*?)</header>', r.text, re.S)
-        check(bool(topbar) and has_attribution(topbar.group(1)), "portal top bar keeps the attribution")
-        check("Powered by Vega · GitHub" in r.text, "portal sidebar links Powered by Vega")
+        check(bool(topbar) and "Powered by" not in topbar.group(1) and "vega-attrib" not in topbar.group(1),
+            "portal top bar has no attribution plaque")
+        main = re.search(r'<main class="main">(.*?)</main>', r.text, re.S)
+        check(bool(main) and 'class="app-foot"' in main.group(1) and "Powered by" in main.group(1),
+            "portal attribution sits at the bottom of the main content")
+        check("Powered by Vega · GitHub" not in r.text and "vega-side-link" not in r.text, "portal sidebar has no attribution link")
 
         print("== rebranding keeps Vega identity")
         with session_scope() as db:
@@ -241,7 +311,10 @@ try:
             check(config.VEGA_REPO_URL in r.text, f"rebranded {path} still links the Vega repo")
         r = anon.get("/")
         header = re.search(r'<header class="pub-top">(.*?)</header>', r.text, re.S)
-        check(bool(header) and has_attribution(header.group(1)) and has_logo(header.group(1)), "rebranded top header keeps Vega logo and attribution")
+        footer = re.search(r'<footer class="pub-foot">(.*?)</footer>', r.text, re.S)
+        check(bool(header) and has_logo(header.group(1)) and "Powered by" not in header.group(1),
+            "rebranded top header keeps the Vega logo only")
+        check(bool(footer) and has_attribution(footer.group(1)), "rebranded public footer keeps the bottom attribution")
         with session_scope() as db:
             runtime_settings.update(db, {"site_name": "Vega"})
         r = anon.get("/")
@@ -258,4 +331,3 @@ if FAILURES:
     sys.exit(1)
 print(f"ALL BRANDING TESTS PASSED ({CHECKS} checks)")
 shutil.rmtree(TMP, ignore_errors=True)
-print("cleanup done (temp data dir removed; live data untouched)")

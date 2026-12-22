@@ -53,9 +53,11 @@ Run all four before opening a pull request. If you add a user-facing string:
   (`/dashboard`, session keys `portal_*`) authentication and languages.
 - Any change that affects routing, billing, auth, OAuth/email sign-in, pools, playground catalogs or security
   headers should include a test or an update to an existing test.
-- Do not remove, hide or rebrand the Vega logo, the “Powered by Vega” attribution pill or the GitHub
-  repository link in `_vega_mark.html`, `_vega_attrib.html` or any base layout. `site_name` may change, but
-  the Vega identity must stay visible in the top header of every page. See [ATTRIBUTION.md](ATTRIBUTION.md).
+- Do not remove, hide or rebrand the Vega logo, the minimal bottom “Powered by Vega” attribution or the
+  icon-only GitHub repository link in `_vega_mark.html`, `_vega_attrib.html` or any base layout.
+  `site_name` may change, but the Vega mark must stay visible in the top header of every page and the
+  attribution bar at the bottom of every page. Keep fonts and icons local (`app/static/`). See
+  [ATTRIBUTION.md](ATTRIBUTION.md) and [docs/BRAND.md](docs/BRAND.md).
 - Do not weaken security defaults to make a local test pass. Local/LAN upstream URLs are allowed for channels
   and custom endpoints because admins configure them; provider-controlled fetches (OAuth avatars) must stay
   allow-listed.

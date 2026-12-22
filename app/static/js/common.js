@@ -330,6 +330,12 @@
   function cycleTheme() {
     const next = THEMES[(THEMES.indexOf(resolveTheme()) + 1) % THEMES.length];
     applyTheme(next);
+    document.querySelectorAll("[data-theme-cycle]").forEach((btn) => {
+      btn.classList.remove("theme-pulse");
+      void btn.offsetWidth;
+      btn.classList.add("theme-pulse");
+      window.setTimeout(() => btn.classList.remove("theme-pulse"), 420);
+    });
   }
   // Delegated: works even if a button is re-rendered or a direct listener is missed.
   document.addEventListener("click", (event) => {
@@ -601,6 +607,48 @@
     document.addEventListener("DOMContentLoaded", () => syncLangPicks());
   } else {
     syncLangPicks();
+  }
+
+  // ---- scroll reveal for below-the-fold blocks (progressive enhancement) ----
+  function initReveal() {
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !("IntersectionObserver" in window)) return;
+    const selectors = [
+      ".pub-section > .pub-stats",
+      ".pub-section > .pub-features",
+      ".pub-section > .mk-grid",
+      ".pub-section > .pub-snippet-group",
+      ".docs-body > .docs-section",
+      ".content > .grid > *",
+      ".content > .stack > *",
+    ].join(", ");
+    let els;
+    try { els = Array.from(document.querySelectorAll(selectors)); } catch (e) { return; }
+    els = els.filter((el) => {
+      const rect = el.getBoundingClientRect();
+      return rect.height > 0 && rect.top > window.innerHeight * 0.92;
+    });
+    if (!els.length) return;
+    els.forEach((el, i) => {
+      el.classList.add("reveal");
+      el.style.setProperty("--reveal-delay", Math.min(i % 6, 5) * 45 + "ms");
+    });
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        io.unobserve(entry.target);
+      });
+    }, { rootMargin: "0px 0px -6% 0px", threshold: 0.04 });
+    els.forEach((el) => io.observe(el));
+    window.setTimeout(() => {
+      els.forEach((el) => el.classList.add("is-visible"));
+    }, 9000);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initReveal);
+  } else {
+    initReveal();
   }
 
   window.GW = { api, t, tn, esc, toast, fmtInt, fmtCompact, fmtUsd, fmtDate, fmtAgo, renderMarkdown, openModal, closeModal, copyText, debounce, splitList, parsePairs, pairsToText, syncLangPicks };
