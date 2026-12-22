@@ -29,6 +29,7 @@ class ChannelView:
     timeout: float
     priority: int
     provider: str = ""
+    protocol: str = "openai"
     # Model whose price & limits apply (pool members bill as themselves).
     price_model: str = ""
     context_length: int = 0
@@ -135,6 +136,7 @@ def _model_views(model: str, channels: list[Channel], prices: dict[str, ModelPri
                 timeout=120.0,
                 priority=0,
                 provider="custom",
+                protocol="openai",
                 price_model=model,
                 context_length=cfg["context_length"],
                 max_output_tokens=cfg["max_output_tokens"],
@@ -161,6 +163,7 @@ def _model_views(model: str, channels: list[Channel], prices: dict[str, ModelPri
             timeout=float(c.timeout or 120.0),
             priority=c.priority,
             provider=(c.provider or "custom"),
+            protocol=(getattr(c, "protocol", None) or "openai"),
             price_model=model,
             context_length=cfg["context_length"],
             max_output_tokens=cfg["max_output_tokens"],

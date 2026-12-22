@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0c0a20">
   <title>{% block title %}{{ site_name }}{% endblock %} · {{ site_name }}</title>
-  <meta name="description" content="{{ _('{site} — one OpenAI-compatible endpoint for every model, with web search, automatic failover, usage tracking and per-key quotas.', site=site_name) }}">
+  <meta name="description" content="{{ _('{site} — one multi-protocol endpoint for every model, with web search, automatic failover, usage tracking and per-key quotas.', site=site_name) }}">
   <script nonce="{{ csp_nonce }}">
     try {
       var t = localStorage.getItem("gw_theme");
@@ -83,7 +83,7 @@
       <div class="pub-foot-grid">
         <div class="pub-foot-brand">
           <a class="brand" href="/">{% include "_vega_mark.html" %}<span>{{ site_name }}</span></a>
-          <p>{{ _('{site} — one OpenAI-compatible endpoint for every model, with web search, automatic failover, usage tracking and per-key quotas.', site=site_name) }}</p>
+          <p>{{ _('{site} — one multi-protocol endpoint for every model, with web search, automatic failover, usage tracking and per-key quotas.', site=site_name) }}</p>
         </div>
         <div class="pub-foot-col">
           <h3>{{ _('Explore') }}</h3>
@@ -102,7 +102,7 @@
         </div>
       </div>
       <div class="pub-foot-bottom">
-        <span>{{ site_name }} · {{ _('OpenAI-compatible AI gateway') }}</span>
+        <span>{{ site_name }} · {{ _('Multi-protocol AI gateway') }}</span>
         <div class="pub-foot-end">
           <a href="/login">{{ _('Admin sign in') }}</a>
           {% include "_vega_attrib.html" %}

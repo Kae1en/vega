@@ -2,9 +2,9 @@
 {% block title %}{{ _('One API for every model') }}{% endblock %}
 {% block content %}
 <section class="pub-hero">
-  <span class="pub-eyebrow"><span class="dot"></span> {{ _('OpenAI-compatible API gateway') }}</span>
+  <span class="pub-eyebrow"><span class="dot"></span> {{ _('Multi-protocol AI gateway') }}</span>
   <h1>{{ _('Every model.') }} <span class="grad">{{ _('One API.') }}</span></h1>
-  <p class="lead">{{ _('{site} gives your apps a single OpenAI-compatible endpoint with automatic failover, token accounting, per-key quotas and built-in web search.', site=site_name) }}</p>
+  <p class="lead">{{ _('{site} gives your apps one endpoint for OpenAI, Anthropic, Gemini, Ollama and Responses APIs, with automatic failover, token accounting, per-key quotas and built-in web search.', site=site_name) }}</p>
 
   <form class="pub-search" action="/chat" method="get">
     <input type="hidden" name="web" value="1">
@@ -151,8 +151,8 @@
   <div class="pub-features">
     <div class="card card-pad">
       <span class="feat-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-code"/></svg></span>
-      <h3>{{ _('OpenAI-compatible') }}</h3>
-      <p>{{ _('Point any OpenAI SDK or client at {endpoint}. Chat, completions and embeddings.', endpoint='<code>/v1</code>')|safe }}</p>
+      <h3>{{ _('Multi-protocol APIs') }}</h3>
+      <p>{{ _('Use OpenAI, Anthropic, Gemini, Ollama or Responses clients against one gateway. Chat, completions, embeddings and streaming are translated automatically.') }}</p>
     </div>
     <div class="card card-pad">
       <span class="feat-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-refresh"/></svg></span>

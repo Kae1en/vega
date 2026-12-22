@@ -114,6 +114,7 @@ class Channel(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(100))
     provider: Mapped[str] = mapped_column(String(40), default="custom")
+    protocol: Mapped[str] = mapped_column(String(20), default="openai")
     base_url: Mapped[str] = mapped_column(String(500))
     api_key: Mapped[str] = mapped_column(Text, default="")
     models: Mapped[list] = mapped_column(JSON, default=list)

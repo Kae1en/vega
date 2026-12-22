@@ -2,8 +2,10 @@
 
 ![Vega — Every model. One API.](docs/assets/banner.webp)
 
-Vega is a self-hosted, OpenAI-compatible AI gateway and admin UI for LLM APIs, in the style of new-api /
-OpenRouter. Your apps talk to one OpenAI-compatible endpoint with one key. Vega picks an upstream channel,
+Vega is a self-hosted, multi-protocol AI gateway and admin UI for LLM APIs, in the style of new-api /
+OpenRouter. Your apps talk to one gateway with one key using OpenAI, Anthropic Messages, Gemini, Ollama or
+OpenAI Responses APIs; upstream channels can speak OpenAI-compatible, native Anthropic Messages or native
+Gemini. Vega translates requests, responses and streams in both directions, picks an upstream channel,
 fails over when it breaks, counts tokens, prices them and enforces per-key quotas. It ships with a public
 site, a customer portal (API keys, billing, vouchers, referrals, playground) and an admin panel.
 
@@ -61,9 +63,11 @@ Optional config: copy `.env.example` to `.env` (read at startup, real environmen
 
 ## Use it
 
-1. **Channels → Add channel.** Pick a template (OpenAI, OpenRouter, DeepSeek, Groq, Together, Mistral, xAI,
-   Fireworks, Gemini, Moonshot, SiliconFlow, Ollama, LM Studio, vLLM or custom). The template fills the base URL.
-   Paste the provider key, click **Fetch from upstream** to import its model list, save. **Test** probes it.
+1. **Channels → Add channel.** Pick a template (OpenAI, Anthropic native, Gemini native, OpenRouter, DeepSeek,
+   Groq, Together, Mistral, xAI, Fireworks, Gemini OpenAI-compatible, Moonshot, SiliconFlow, Ollama, LM Studio,
+   vLLM or custom). The template fills the base URL and protocol; you can change the protocol between
+   OpenAI-compatible, Anthropic Messages and Google Gemini. Paste the provider key, click **Fetch from upstream**
+   to import its model list, save. **Test** probes it using the channel's protocol.
 2. **API keys → Create key.** The key (`sk-gw-…`) is shown once; only its SHA-256 is stored. Optional USD quota,
    requests-per-minute limit, expiry and a model allow-list.
 3. **Models & pricing → Configure model** (USD per 1M tokens) for every model you want billed. No price means
@@ -76,18 +80,25 @@ Optional config: copy `.env.example` to `.env` (read at startup, real environmen
    and optionally mark the pool **Free**. A pool with one model is a simple alias. Callers just use the pool name
    as `"model"`; it appears in `/v1/models`, every model catalog and the playground, and an API key's model
    allow-list can name the pool.
-5. Point any OpenAI client at it:
+5. Point any supported client at it:
 
 ```bash
 curl http://127.0.0.1:8000/v1/chat/completions \
   -H "Authorization: Bearer sk-gw-..." -H "Content-Type: application/json" \
   -d '{"model":"gpt-4o-mini","messages":[{"role":"user","content":"Hello"}]}'
 # OpenAI SDKs: base_url="http://127.0.0.1:8000/v1", api_key="sk-gw-..."
+# Anthropic SDKs: base_url="http://127.0.0.1:8000", x-api-key="sk-gw-..." (POST /v1/messages)
+# Gemini SDKs: base_url="http://127.0.0.1:8000", api key via x-goog-api-key (POST /v1beta/models/...:generateContent)
+# Ollama: base URL http://127.0.0.1:8000 (POST /api/chat, /api/generate, /api/tags)
 ```
 
-Endpoints: `GET /v1/models`, `POST /v1/chat/completions` (streaming supported), `POST /v1/completions`,
-`POST /v1/embeddings`, `POST /v1/search` (web search), `GET /healthz` (and `/health`). The `x-api-key` header
-is accepted as well as `Authorization: Bearer`.
+Inbound endpoints: `GET /v1/models`, `POST /v1/chat/completions` (streaming supported), `POST /v1/completions`,
+`POST /v1/embeddings`, `POST /v1/responses`, `POST /v1/search` (web search), `POST /v1/messages` and
+`POST /v1/messages/count_tokens` (Anthropic), `GET /v1beta/models` and
+`POST /v1beta/models/{model}:generateContent` / `:streamGenerateContent` / `:countTokens` / `:embedContent` /
+`:batchEmbedContents` (Gemini), `GET /api/tags`, `POST /api/chat`, `POST /api/generate`, `POST /api/embeddings`
+and `POST /api/embed` (Ollama), `GET /healthz` (and `/health`). Keys are accepted as `Authorization: Bearer`,
+`x-api-key`, `x-goog-api-key`, `api-key` or the `key` query parameter.
 
 ### Playgrounds and public chat
 
@@ -215,14 +226,15 @@ admin languages.
 
 ## Billing and limits
 
-- Tokens come from the upstream `usage` object. For streaming requests the gateway adds
-  `stream_options.include_usage` so the upstream reports usage, and drops the extra usage-only chunk unless the
-  client asked for it. If an upstream sends no usage, tokens are estimated at 4 characters per token and the log
-  row is flagged `estimated` (shown as `~`).
+- Tokens come from the upstream `usage` / `usageMetadata` object, translated from every protocol. For streaming
+  requests to OpenAI-compatible upstreams the gateway adds `stream_options.include_usage` so the upstream reports
+  usage, and drops the extra usage-only chunk unless an OpenAI client asked for it. If an upstream sends no usage,
+  tokens are estimated at 4 characters per token and the log row is flagged `estimated` (shown as `~`).
 - A stream that the client abandons midway is still logged and billed with what had been streamed.
 - Cost = `prompt_tokens × input_price + completion_tokens × output_price` per 1M tokens. A model marked free costs
   $0 regardless of its listed prices.
-- Context and max-output limits set on a model apply to `chat/completions` and `completions`. Prompt size is
+- Context and max-output limits set on a model apply to every inbound chat dialect (`chat/completions`,
+  `completions`, Anthropic Messages, Gemini generateContent, Ollama chat/generate and Responses). Prompt size is
   estimated at roughly 4 characters per token before sending upstream; the context-window budget is shared between
   prompt and completion.
 - If a model has a custom endpoint, requests go only to that base URL with the model name unchanged; channels and
@@ -242,7 +254,7 @@ admin languages.
 | `GATEWAY_TRUST_PROXY` | `0` | Set `1` only behind your own reverse proxy (reads `X-Forwarded-For`). |
 | `GATEWAY_MAX_ATTEMPTS` | `3` | Channels tried per request. |
 | `GATEWAY_MAX_BODY_MB` | `32` | Largest request body, `413` above it. |
-| `GATEWAY_CORS_ORIGINS` | empty | Comma-separated origins allowed to call `/v1` from a browser. |
+| `GATEWAY_CORS_ORIGINS` | empty | Comma-separated origins allowed to call the relay APIs (`/v1`, `/v1beta`, `/api`) from a browser. |
 | `GATEWAY_LOG_LEVEL` | `info` | uvicorn log level. |
 | `GATEWAY_DATABASE_URL` | SQLite file in the data dir | Only SQLite is tested. |
 | `GATEWAY_PUBLIC_URL` | empty | Public base URL used to build OAuth callback links and absolute links (empty = request Host). |
@@ -291,9 +303,9 @@ See [SECURITY.md](SECURITY.md) for the reporting process and deployment checklis
   resetting a customer password, or suspending the account, invalidates that customer's existing portal
   sessions. Rotating `GATEWAY_SECRET_KEY` (or deleting `data/secret.key` if you did not set one) signs everyone
   out.
-- State-changing requests outside `/v1/*` reject a mismatched browser `Origin`/`Referer` (CSRF defense on top
-  of `SameSite=Lax`). Pages use a per-request CSP nonce, deny framing and object embedding, and load no CDN
-  assets; inline event handlers are not used.
+- State-changing requests outside `/v1/*`, `/v1beta/*` and `/api/*` reject a mismatched browser
+  `Origin`/`Referer` (CSRF defense on top of `SameSite=Lax`). Pages use a per-request CSP nonce, deny framing
+  and object embedding, and load no CDN assets; inline event handlers are not used.
 - Request bodies are capped by `GATEWAY_MAX_BODY_MB` on every route, including chunked/streamed uploads.
   Relay routes return their own `413` and log it; other routes are capped before parsing.
 - OAuth sign-in fetches provider avatars only from an allow-list of HTTPS provider/avatar hosts, rejects
@@ -308,9 +320,13 @@ See [SECURITY.md](SECURITY.md) for the reporting process and deployment checklis
 
 ## Limits
 
-- Upstreams must speak the OpenAI wire format. There is no translation to the native Anthropic or Gemini APIs
-  (use their OpenAI-compatible endpoints, or OpenRouter).
-- Not relayed: images, audio, files, assistants, batch, responses API.
+- Upstream protocols: OpenAI-compatible (`/chat/completions`, `/completions`, `/embeddings`), native Anthropic
+  Messages (`/messages`) and native Gemini (`:generateContent`, `:generateContent` streaming and embeddings).
+  Channels using native protocols do not support every endpoint (for example embeddings on Anthropic).
+- Inbound compatibility: Anthropic Messages + count_tokens, Gemini generateContent/stream/countTokens/embeddings,
+  Ollama chat/generate/tags/embeddings and OpenAI Responses are translated to chat/completions internally. Count
+  token endpoints estimate locally instead of calling upstream.
+- Not relayed: images, audio, files, assistants, batch, fine-tuning, moderation and provider-specific endpoints.
 - Tables are created with `create_all`. On startup, `app/db.py:migrate_schema()` applies additive column
   additions (new nullable/defaulted columns on existing tables) to older SQLite databases. It does not rewrite
   or drop columns; back up `data/` before upgrading, and use a fresh DB or manual `ALTER TABLE` for changes
@@ -364,6 +380,7 @@ python tests/test_i18n.py
 python tests/test_auth.py
 python tests/test_security.py
 python tests/test_branding.py
+python tests/test_compat.py
 ```
 
 - `tests/test_i18n.py` — catalog coverage, placeholder parity, language switching, cookie behavior and
@@ -375,6 +392,8 @@ python tests/test_branding.py
   validation and relay body caps.
 - `tests/test_branding.py` — Apache 2.0 license files, non-removable Vega logo, “Powered by Vega” and
   GitHub repository link in every interface, including after rebranding `site_name`.
+- `tests/test_compat.py` — multi-protocol inbound/outbound translation (OpenAI, Anthropic, Gemini, Ollama,
+  Responses), streaming, tool calls, usage accounting, auth headers, error shapes and admin protocol fields.
 
 ## Verified
 
@@ -382,7 +401,8 @@ Built and run on CPython 3.13+ with the versions in `requirements.txt`. Exercise
 OpenAI-compatible upstreams (failover, streaming, usage and cost, quota, rpm limit, auto-disable, client
 disconnect mid-stream, body size cap, routing pools, every admin page and API, concurrent load, GitHub/Google
 OAuth and email sign-in against local mock endpoints, interface languages including catalog coverage and
-placeholder parity) and driven through headless Chromium. **Not** run against the real provider APIs or real
+placeholder parity, plus multi-protocol inbound/outbound translation against mock OpenAI, Anthropic and Gemini
+upstreams) and driven through headless Chromium. **Not** run against the real provider APIs or real
 GitHub/Google/SMTP servers.
 
 ## License, attribution and contributing

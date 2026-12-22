@@ -43,6 +43,7 @@ def migrate_schema() -> None:
     tables = set(inspector.get_table_names())
     additions = {
         "api_tokens": [("user_id", "INTEGER")],
+        "channels": [("protocol", "VARCHAR(20) DEFAULT 'openai'")],
         "request_logs": [("user_id", "INTEGER")],
         "model_prices": [
             ("context_length", "INTEGER DEFAULT 0"),

@@ -80,10 +80,10 @@
     <div class="card card-pad">
       <h2 style="font-size:15px;margin-bottom:10px">{{ _('Connection') }}</h2>
       <div class="field">
-        <span class="lbl">{{ _('OpenAI-compatible base URL') }}</span>
+        <span class="lbl">{{ _('Gateway base URL') }}</span>
         <div class="copyable"><pre class="code" id="base-url"></pre><button class="btn sm" type="button" id="copy-url">{{ _('Copy') }}</button></div>
       </div>
-      <p class="sub" style="margin:0">{{ _('Endpoints: {models}, {chat}, {completions}, {embeddings}. Health check: {health}.', models='<code>GET /v1/models</code>', chat='<code>POST /v1/chat/completions</code>', completions='<code>POST /v1/completions</code>', embeddings='<code>POST /v1/embeddings</code>', health='<code>GET /healthz</code>')|safe }}</p>
+      <p class="sub" style="margin:0">{{ _('Endpoints: {models}, {chat}, {completions}, {embeddings}, {messages}, {responses}, {gemini}, {ollama}. Health check: {health}.', models='<code>GET /v1/models</code>', chat='<code>POST /v1/chat/completions</code>', completions='<code>POST /v1/completions</code>', embeddings='<code>POST /v1/embeddings</code>', messages='<code>POST /v1/messages</code>', responses='<code>POST /v1/responses</code>', gemini='<code>POST /v1beta/models/…:generateContent</code>', ollama='<code>POST /api/chat</code>', health='<code>GET /healthz</code>')|safe }}</p>
     </div>
   </div>
 </div>

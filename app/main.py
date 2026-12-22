@@ -176,9 +176,10 @@ class SecurityHeaders:
             await send(message)
 
         # CSRF: unsafe browser requests carrying an Origin/Referer must come from this site.
-        # API-key routes under /v1 are exempt (they do not rely on cookies). Non-browser
-        # clients that omit both headers are allowed so CLI/test clients keep working.
-        if method in ("POST", "PUT", "PATCH", "DELETE") and not path.startswith("/v1/"):
+        # API-key routes under /v1, /v1beta and /api (Ollama) are exempt (they do not rely
+        # on cookies). Non-browser clients that omit both headers are allowed so CLI/test
+        # clients keep working.
+        if method in ("POST", "PUT", "PATCH", "DELETE") and not path.startswith(("/v1/", "/v1beta/", "/api/")):
             scope_headers = dict(scope.get("headers") or [])
             request_host = (scope_headers.get(b"host") or b"").decode("latin-1")
             origin_hdr = (scope_headers.get(b"origin") or b"").decode("latin-1")
@@ -198,9 +199,21 @@ class SecurityHeaders:
                 return
 
         limit = config.MAX_BODY_BYTES
-        # Relay endpoints read their own body with a size cap so they can log the 413;
-        # every other route (including /v1/search) is capped here before body parsing.
-        is_api = path in ("/v1/chat/completions", "/v1/completions", "/v1/embeddings")
+        # Relay endpoints read their own body with a size cap so they can log the 413
+        # in the inbound dialect; every other route (including /v1/search and /v1/models)
+        # is capped here before body parsing.
+        is_api = path in (
+            "/v1/chat/completions",
+            "/v1/completions",
+            "/v1/embeddings",
+            "/v1/messages",
+            "/v1/messages/count_tokens",
+            "/v1/responses",
+            "/api/chat",
+            "/api/generate",
+            "/api/embeddings",
+            "/api/embed",
+        ) or path.startswith("/v1beta/models/")
         declared = 0
         for name, value in scope.get("headers") or []:
             if name.lower() == b"content-length":
@@ -275,7 +288,15 @@ def create_app() -> FastAPI:
             CORSMiddleware,
             allow_origins=config.CORS_ORIGINS,
             allow_methods=["GET", "POST", "OPTIONS"],
-            allow_headers=["authorization", "content-type", "x-api-key"],
+            allow_headers=[
+                "authorization",
+                "content-type",
+                "x-api-key",
+                "x-goog-api-key",
+                "api-key",
+                "anthropic-version",
+                "anthropic-beta",
+            ],
         )
 
     app.mount("/static", StaticFiles(directory=str(config.STATIC_DIR)), name="static")
@@ -288,8 +309,19 @@ def create_app() -> FastAPI:
     app.include_router(portal_pages.portal)
 
     @app.exception_handler(RelayError)
-    async def _relay_error(_request: Request, exc: RelayError) -> Response:
-        return exc.response()
+    async def _relay_error(request: Request, exc: RelayError) -> Response:
+        path = request.url.path or ""
+        if path.startswith("/v1/messages"):
+            dialect = "anthropic"
+        elif path.startswith("/v1beta/"):
+            dialect = "gemini"
+        elif path.startswith("/v1/responses"):
+            dialect = "responses"
+        elif path.startswith("/api/"):
+            dialect = "ollama"
+        else:
+            dialect = "openai"
+        return exc.response(dialect)
 
     @app.exception_handler(LoginRequired)
     async def _login_required(_request: Request, _exc: LoginRequired) -> Response:

@@ -35,7 +35,7 @@ from ..models import (
     WalletTransaction,
 )
 from ..security import generate_api_key, hash_key, hash_password, verify_password
-from ..services import accounting, routing, runtime_settings
+from ..services import accounting, routing, runtime_settings, upstream
 from ..services.relay import Caller, playground_serving, relay
 from ..utils import client_ip, iso, mask_secret, utcnow
 
@@ -115,6 +115,7 @@ def _same_url_host(a: str, b: str) -> bool:
 class ChannelIn(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     provider: str = Field("custom", max_length=40)
+    protocol: str = Field("openai", max_length=20)
     base_url: str = Field(min_length=8, max_length=500)
     api_key: str = ""
     models: list[str] = Field(default_factory=list)
@@ -132,6 +133,14 @@ class ChannelIn(BaseModel):
         if not value:
             raise ValueError("name is required")
         return value
+
+    @field_validator("protocol")
+    @classmethod
+    def _protocol(cls, value: str) -> str:
+        proto = (value or "openai").strip().lower()
+        if proto not in upstream.PROTOCOLS:
+            raise ValueError("protocol must be one of: " + ", ".join(upstream.PROTOCOLS))
+        return proto
 
     @field_validator("base_url")
     @classmethod
@@ -169,9 +178,20 @@ class ChannelIn(BaseModel):
 
 class FetchModelsIn(BaseModel):
     channel_id: Optional[int] = None
+    protocol: Optional[str] = None
     base_url: str = ""
     api_key: str = ""
     extra_headers: dict[str, str] = Field(default_factory=dict)
+
+    @field_validator("protocol")
+    @classmethod
+    def _protocol(cls, value: Optional[str]) -> Optional[str]:
+        if value is None or not value.strip():
+            return None
+        proto = value.strip().lower()
+        if proto not in upstream.PROTOCOLS:
+            raise ValueError("protocol must be one of: " + ", ".join(upstream.PROTOCOLS))
+        return proto
 
     @field_validator("extra_headers")
     @classmethod
@@ -359,6 +379,7 @@ def channel_out(c: Channel) -> dict[str, Any]:
         "id": c.id,
         "name": c.name,
         "provider": c.provider,
+        "protocol": upstream.normalize_protocol(c.protocol),
         "base_url": c.base_url,
         "api_key_masked": mask_secret(c.api_key),
         "has_key": bool(c.api_key),
@@ -524,21 +545,16 @@ async def _call_upstream(
     http: httpx.AsyncClient,
     method: str,
     url: str,
-    key: str,
     headers: dict[str, str],
     timeout: float,
     json_body: Optional[dict] = None,
 ) -> tuple[Optional[httpx.Response], int, str]:
-    request_headers = _safe_upstream_headers(headers)
-    request_headers["Accept"] = "application/json"
-    if key:
-        request_headers["Authorization"] = f"Bearer {key}"
     started = time.perf_counter()
     try:
         resp = await http.request(
             method,
             url,
-            headers=request_headers,
+            headers=headers,
             json=json_body,
             timeout=httpx.Timeout(timeout, connect=min(10.0, timeout)),
         )
@@ -547,16 +563,8 @@ async def _call_upstream(
     return resp, int((time.perf_counter() - started) * 1000), ""
 
 
-def _parse_model_ids(payload: Any) -> list[str]:
-    items = payload.get("data") if isinstance(payload, dict) else payload
-    ids: set[str] = set()
-    if isinstance(items, list):
-        for item in items:
-            if isinstance(item, dict) and isinstance(item.get("id"), str):
-                ids.add(item["id"])
-            elif isinstance(item, str):
-                ids.add(item)
-    return sorted(ids)
+def _parse_model_ids(payload: Any, protocol: str = "openai") -> list[str]:
+    return upstream.parse_model_ids(payload, protocol)
 
 
 # ---------------------------------------------------------------- channels
@@ -595,6 +603,7 @@ def create_channel(payload: ChannelIn, db: Session = Depends(get_db)):
     channel = Channel(
         name=payload.name,
         provider=payload.provider,
+        protocol=payload.protocol,
         base_url=payload.base_url,
         api_key=payload.api_key,
         models=payload.models,
@@ -614,6 +623,7 @@ def create_channel(payload: ChannelIn, db: Session = Depends(get_db)):
 async def fetch_models(payload: FetchModelsIn, request: Request):
     base = payload.base_url.strip().rstrip("/")
     key = payload.api_key.strip()
+    protocol = payload.protocol or "openai"
     headers = dict(payload.extra_headers)
     if payload.channel_id is not None:
         with session_scope() as db:
@@ -624,17 +634,22 @@ async def fetch_models(payload: FetchModelsIn, request: Request):
                 same_host = _same_url_host(requested_base, stored.base_url) if requested_base else True
                 if not key and same_host:
                     key = stored.api_key
+                if payload.protocol is None:
+                    protocol = upstream.normalize_protocol(stored.protocol)
                 headers = headers or dict(stored.extra_headers or {})
     if not base.startswith(("http://", "https://")):
         raise HTTPException(status_code=422, detail="A valid base URL is required.")
 
-    resp, _, error = await _call_upstream(request.app.state.http, "GET", f"{base}/models", key, headers, 20.0)
+    url, request_headers = upstream.model_list_request(
+        protocol, base, key, _safe_upstream_headers(headers)
+    )
+    resp, _, error = await _call_upstream(request.app.state.http, "GET", url, request_headers, 20.0)
     if resp is None:
         raise HTTPException(status_code=502, detail=f"Could not reach the upstream: {error}")
     if resp.status_code >= 300:
         raise HTTPException(status_code=502, detail=f"Upstream answered HTTP {resp.status_code}: {resp.text[:200]}")
     try:
-        ids = _parse_model_ids(resp.json())
+        ids = _parse_model_ids(resp.json(), protocol)
     except ValueError:
         raise HTTPException(status_code=502, detail="Upstream /models did not return JSON.")
     return {"models": ids}
@@ -647,6 +662,7 @@ def update_channel(channel_id: int, payload: ChannelIn, db: Session = Depends(ge
     host_changed = not _same_url_host(channel.base_url, payload.base_url)
     channel.name = payload.name
     channel.provider = payload.provider
+    channel.protocol = payload.protocol
     channel.base_url = payload.base_url
     if payload.api_key:
         channel.api_key = payload.api_key
@@ -693,27 +709,25 @@ async def test_channel(channel_id: int, request: Request, payload: Optional[Prob
             raise HTTPException(status_code=404, detail="Channel not found")
         base = channel.base_url
         key = channel.api_key
+        protocol = upstream.normalize_protocol(channel.protocol)
         headers = dict(channel.extra_headers or {})
         mapping = dict(channel.model_mapping or {})
         timeout = min(float(channel.timeout), 30.0)
         models = list(channel.models or [])
 
     http = request.app.state.http
+    safe_headers = _safe_upstream_headers(headers)
     if payload.mode == "chat":
         model = payload.model or next((m for m in models if not routing.is_pattern(m)), "")
         if not model:
             raise HTTPException(status_code=422, detail="Pick a model for the chat test.")
-        resp, ms, error = await _call_upstream(
-            http,
-            "POST",
-            f"{base}/chat/completions",
-            key,
-            headers,
-            timeout,
-            {"model": mapping.get(model, model), "messages": [{"role": "user", "content": "ping"}], "max_tokens": 1},
+        url, request_headers, body = upstream.chat_probe_request(
+            protocol, base, key, mapping.get(model, model), safe_headers
         )
+        resp, ms, error = await _call_upstream(http, "POST", url, request_headers, timeout, body)
     else:
-        resp, ms, error = await _call_upstream(http, "GET", f"{base}/models", key, headers, timeout)
+        url, request_headers = upstream.model_list_request(protocol, base, key, safe_headers)
+        resp, ms, error = await _call_upstream(http, "GET", url, request_headers, timeout)
 
     ok = resp is not None and resp.status_code < 300
     if resp is None:
@@ -722,7 +736,7 @@ async def test_channel(channel_id: int, request: Request, payload: Optional[Prob
         detail = f"HTTP {resp.status_code}"
         if payload.mode == "models":
             try:
-                detail += f" - {len(_parse_model_ids(resp.json()))} models listed"
+                detail += f" - {len(_parse_model_ids(resp.json(), protocol))} models listed"
             except ValueError:
                 pass
     else:

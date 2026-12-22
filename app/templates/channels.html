@@ -29,9 +29,18 @@
       <div class="field">
         <label for="f-provider">{{ _('Template') }}</label>
         <select class="select" id="f-provider">
-          {% for p in presets %}<option value="{{ p.id }}" data-url="{{ p.base_url }}" data-name="{{ p.name }}">{{ p.name }}</option>{% endfor %}
+          {% for p in presets %}<option value="{{ p.id }}" data-url="{{ p.base_url }}" data-name="{{ p.name }}" data-protocol="{{ p.protocol }}">{{ p.name }}</option>{% endfor %}
         </select>
-        <span class="help">{{ _('Picks the provider\'s OpenAI-compatible base URL. You can still edit it below.') }}</span>
+        <span class="help">{{ _('Picks the provider\'s base URL and protocol. You can still edit them below.') }}</span>
+      </div>
+      <div class="field">
+        <label for="f-protocol">{{ _('Protocol') }}</label>
+        <select class="select" id="f-protocol">
+          <option value="openai">{{ _('OpenAI-compatible') }}</option>
+          <option value="anthropic">{{ _('Anthropic Messages') }}</option>
+          <option value="gemini">{{ _('Google Gemini') }}</option>
+        </select>
+        <span class="help" id="f-protocol-help">{{ _('Wire format used to call the upstream. OpenAI-compatible covers most providers and local servers.') }}</span>
       </div>
       <div class="row">
         <div class="field"><label for="f-name">{{ _('Name') }}</label><input class="input" id="f-name" required maxlength="100"></div>

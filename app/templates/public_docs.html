@@ -4,7 +4,7 @@
 <div class="page-head pub-page-head">
   <div>
     <h1>{{ _('API docs') }}</h1>
-    <p>{{ _('{site} speaks the OpenAI wire format. One endpoint, one key, every model.', site=site_name) }}</p>
+    <p>{{ _('{site} speaks OpenAI, Anthropic, Gemini, Ollama and Responses wire formats. One gateway, one key, every model.', site=site_name) }}</p>
   </div>
   <div class="actions"><a class="btn primary" href="/chat">{{ _('Open chat') }}</a></div>
 </div>
@@ -15,6 +15,7 @@
     <a href="#overview">{{ _('Overview') }}</a>
     <a href="#endpoints">{{ _('Endpoints') }}</a>
     <a href="#chat">{{ _('Chat completions') }}</a>
+    <a href="#other">{{ _('Other protocols') }}</a>
     <a href="#search">{{ _('Web search') }}</a>
     <a href="#errors">{{ _('Errors & limits') }}</a>
   </aside>
@@ -34,7 +35,7 @@
           <h2 class="docs-title">{{ _('Authentication') }}</h2>
           <p class="docs-sub">{{ _('Send your gateway key with every request.') }}</p>
           <pre class="code">Authorization: Bearer sk-gw-...</pre>
-          <p class="sub" style="margin:10px 0 0">{{ _('The {header} header works as well. Keys are issued by the gateway administrator and can have a USD quota, a requests-per-minute limit, an expiry and a model allow-list.', header='<code>x-api-key: sk-gw-...</code>')|safe }}</p>
+          <p class="sub" style="margin:10px 0 0">{{ _('The {header} header works as well; Anthropic clients send x-api-key and Gemini clients send x-goog-api-key. Keys can have a USD quota, a requests-per-minute limit, an expiry and a model allow-list.', header='<code>x-api-key: sk-gw-...</code>')|safe }}</p>
         </div>
       </div>
     </section>
@@ -49,6 +50,14 @@
               <tr><td><span class="badge accent">POST</span></td><td><code>/v1/chat/completions</code></td><td class="sub">{{ _('Chat completion (streaming with {stream})', stream='<code>"stream": true</code>')|safe }}</td></tr>
               <tr><td><span class="badge accent">POST</span></td><td><code>/v1/completions</code></td><td class="sub">{{ _('Text completion') }}</td></tr>
               <tr><td><span class="badge accent">POST</span></td><td><code>/v1/embeddings</code></td><td class="sub">{{ _('Embeddings') }}</td></tr>
+              <tr><td><span class="badge accent">POST</span></td><td><code>/v1/responses</code></td><td class="sub">{{ _('OpenAI Responses API') }}</td></tr>
+              <tr><td><span class="badge accent">POST</span></td><td><code>/v1/messages</code></td><td class="sub">{{ _('Anthropic Messages') }}</td></tr>
+              <tr><td><span class="badge accent">POST</span></td><td><code>/v1/messages/count_tokens</code></td><td class="sub">{{ _('Count tokens (Anthropic)') }}</td></tr>
+              <tr><td><span class="badge accent">GET</span></td><td><code>/v1beta/models</code></td><td class="sub">{{ _('List models (Gemini)') }}</td></tr>
+              <tr><td><span class="badge accent">POST</span></td><td><code>/v1beta/models/{model}:generateContent</code></td><td class="sub">{{ _('Generate content (Gemini); add :streamGenerateContent or :countTokens, or use :embedContent for embeddings') }}</td></tr>
+              <tr><td><span class="badge accent">GET</span></td><td><code>/api/tags</code></td><td class="sub">{{ _('List models (Ollama)') }}</td></tr>
+              <tr><td><span class="badge accent">POST</span></td><td><code>/api/chat</code> · <code>/api/generate</code></td><td class="sub">{{ _('Chat and completion (Ollama)') }}</td></tr>
+              <tr><td><span class="badge accent">POST</span></td><td><code>/api/embeddings</code> · <code>/api/embed</code></td><td class="sub">{{ _('Embeddings (Ollama)') }}</td></tr>
               <tr><td><span class="badge accent">POST</span></td><td><code>/v1/search</code></td><td class="sub">{{ _('Web search') }}</td></tr>
               <tr><td><span class="badge">GET</span></td><td><code>/healthz</code></td><td class="sub">{{ _('Health check (no key required)') }}</td></tr>
             </tbody>
@@ -104,6 +113,59 @@ for await (const chunk of stream) {
       </div>
     </section>
 
+    <section id="other" class="docs-section">
+      <h2 class="docs-title">{{ _('Other protocols') }}</h2>
+      <p class="docs-sub">{{ _('The same models are reachable through Anthropic, Gemini, Ollama and Responses APIs. Upstream channels may speak OpenAI-compatible, native Anthropic or native Gemini; requests, responses and streams are translated in both directions.') }}</p>
+      <div class="grid cols-2">
+        <div class="card card-pad pub-snippet-group">
+          <h3 class="docs-title">{{ _('Anthropic') }}</h3>
+          <p class="docs-sub">{{ _('Point the Anthropic SDK at {url} with your gateway key.', url='<code>' + base_url + '</code>')|safe }}</p>
+          <pre class="code pub-snippet">curl {{ base_url }}/v1/messages \
+  -H "x-api-key: sk-gw-..." \
+  -H "anthropic-version: 2023-06-01" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "{{ first_model }}",
+    "max_tokens": 256,
+    "messages": [{"role": "user", "content": "Hello"}]
+  }'</pre>
+        </div>
+        <div class="card card-pad pub-snippet-group">
+          <h3 class="docs-title">{{ _('Google Gemini') }}</h3>
+          <p class="docs-sub">{{ _('Point the Gemini SDK at {url} with your gateway key.', url='<code>' + base_url + '/v1beta</code>')|safe }}</p>
+          <pre class="code pub-snippet">curl "{{ base_url }}/v1beta/models/{{ first_model }}:generateContent" \
+  -H "x-goog-api-key: sk-gw-..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "contents": [{"role": "user", "parts": [{"text": "Hello"}]}]
+  }'</pre>
+        </div>
+        <div class="card card-pad pub-snippet-group">
+          <h3 class="docs-title">{{ _('Ollama') }}</h3>
+          <p class="docs-sub">{{ _('Point the Ollama SDK or CLI at {url}. Streams use newline-delimited JSON.', url='<code>' + base_url + '</code>')|safe }}</p>
+          <pre class="code pub-snippet">curl {{ base_url }}/api/chat \
+  -H "Authorization: Bearer sk-gw-..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "{{ first_model }}",
+    "messages": [{"role": "user", "content": "Hello"}],
+    "stream": false
+  }'</pre>
+        </div>
+        <div class="card card-pad pub-snippet-group">
+          <h3 class="docs-title">{{ _('OpenAI Responses') }}</h3>
+          <p class="docs-sub">{{ _('Use the Responses API at {endpoint} with {stream} for streaming.', endpoint='<code>POST /v1/responses</code>', stream='<code>"stream": true</code>')|safe }}</p>
+          <pre class="code pub-snippet">curl {{ base_url }}/v1/responses \
+  -H "Authorization: Bearer sk-gw-..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "{{ first_model }}",
+    "input": "Hello"
+  }'</pre>
+        </div>
+      </div>
+    </section>
+
     <section id="search" class="docs-section">
       <h2 class="docs-title">{{ _('Web search') }}</h2>
       <p class="docs-sub">{{ _('{endpoint} returns web results as JSON. Use it on its own or feed the results into a chat completion.', endpoint='<code>POST /v1/search</code>')|safe }}</p>
@@ -134,7 +196,7 @@ for hit in resp.json()["results"]:
     <section id="errors" class="docs-section">
       <div class="card card-pad">
         <h2 class="docs-title">{{ _('Errors & limits') }}</h2>
-        <p class="docs-sub">{{ _('Errors use the OpenAI shape: {shape}.', shape='<code>{"error": {"message", "type", "code"}}</code>')|safe }}</p>
+        <p class="docs-sub">{{ _('Errors use the OpenAI shape: {shape}. Each compatibility API returns errors in its own native shape.', shape='<code>{"error": {"message", "type", "code"}}</code>')|safe }}</p>
         <ul class="docs-list">
           <li><code>401</code> {{ _('missing, invalid, disabled or expired API key') }}</li>
           <li><code>429</code> {{ _('quota used up or requests-per-minute limit exceeded') }}</li>

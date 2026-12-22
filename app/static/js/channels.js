@@ -5,7 +5,27 @@
 
   let channels = [];
   let editingId = null;
+  let editingHasKey = false;
   let testingId = null;
+
+  function protocolLabel(proto) {
+    if (proto === "anthropic") return t("Anthropic Messages");
+    if (proto === "gemini") return t("Google Gemini");
+    return t("OpenAI-compatible");
+  }
+
+  function updateKeyHelp() {
+    const proto = $("f-protocol").value;
+    if (editingHasKey) {
+      $("f-key-help").textContent = t("A key is already stored. Type a new one only if you want to replace it.");
+    } else if (proto === "anthropic") {
+      $("f-key-help").textContent = t("Stored on this server and sent to the upstream in the x-api-key header.");
+    } else if (proto === "gemini") {
+      $("f-key-help").textContent = t("Stored on this server and sent to the upstream in the x-goog-api-key header.");
+    } else {
+      $("f-key-help").textContent = t("Stored on this server and sent to the upstream as a Bearer token.");
+    }
+  }
 
   function modelChips(list) {
     if (!list.length) return `<span class="sub">${esc(t("none"))}</span>`;
@@ -28,7 +48,7 @@
             : `<span class="sub">${esc(t("never"))}</span>`;
           return `<tr data-id="${c.id}">
             <td><strong>${esc(c.name)}</strong><div class="sub mono trunc" title="${esc(c.base_url)}">${esc(c.base_url)}</div>
-              <div class="sub">${c.has_key ? esc(t("key {key}", { key: c.api_key_masked })) : esc(t("no key"))}</div></td>
+              <div class="sub">${esc(protocolLabel(c.protocol))} · ${c.has_key ? esc(t("key {key}", { key: c.api_key_masked })) : esc(t("no key"))}</div></td>
             <td>${statusBadge(c)}</td>
             <td>${modelChips(c.models)}</td>
             <td class="num nowrap">${c.priority} / ${c.weight}</td>
@@ -55,15 +75,15 @@
 
   function fillForm(c) {
     editingId = c ? c.id : null;
+    editingHasKey = !!(c && c.has_key);
     $("modal-title").textContent = c ? t("Edit channel") : t("Add channel");
     $("f-provider").value = c && [...$("f-provider").options].some((o) => o.value === c.provider) ? c.provider : "custom";
+    $("f-protocol").value = c && ["openai", "anthropic", "gemini"].includes(c.protocol) ? c.protocol : "openai";
     $("f-name").value = c ? c.name : "";
     $("f-url").value = c ? c.base_url : "";
     $("f-key").value = "";
     $("f-key").placeholder = c && c.has_key ? c.api_key_masked + "  " + t("(leave blank to keep)") : "sk-…";
-    $("f-key-help").textContent = c && c.has_key
-      ? t("A key is already stored. Type a new one only if you want to replace it.")
-      : t("Stored on this server and sent to the upstream as a Bearer token.");
+    updateKeyHelp();
     $("f-models").value = c ? c.models.join("\n") : "";
     $("f-mapping").value = c ? pairsToText(c.model_mapping, "=") : "";
     $("f-headers").value = c ? pairsToText(c.extra_headers, ": ") : "";
@@ -85,14 +105,18 @@
       $("f-url").value = opt.dataset.url;
       if (!$("f-name").value.trim()) $("f-name").value = opt.dataset.name;
     }
+    $("f-protocol").value = opt.dataset.protocol || "openai";
+    updateKeyHelp();
   });
+
+  $("f-protocol").addEventListener("change", updateKeyHelp);
 
   $("fetch-models").addEventListener("click", async (event) => {
     const btn = event.currentTarget;
     btn.disabled = true;
     btn.textContent = t("Fetching…");
     try {
-      const body = { base_url: $("f-url").value.trim(), api_key: $("f-key").value.trim(), channel_id: editingId };
+      const body = { base_url: $("f-url").value.trim(), api_key: $("f-key").value.trim(), channel_id: editingId, protocol: $("f-protocol").value };
       const headers = parsePairs($("f-headers").value, ":");
       if (Object.keys(headers).length) body.extra_headers = headers;
       const res = await api("/channels/fetch-models", { method: "POST", body });
@@ -112,6 +136,7 @@
     const body = {
       name: $("f-name").value.trim(),
       provider: $("f-provider").value,
+      protocol: $("f-protocol").value,
       base_url: $("f-url").value.trim(),
       api_key: $("f-key").value.trim(),
       models: splitList($("f-models").value),
