@@ -3,7 +3,7 @@
 {% block content %}
 {% set auth_mode = "signin" %}
 <form class="card login-card auth-card" method="post" action="/signin" autocomplete="on">
-  <div class="brand"><a class="brand-link" href="/">{% include "_vega_mark.html" %}<span>{{ site_name }}</span></a></div>
+  <div class="brand"><a class="brand-link" href="/"><span>{{ site_name }}</span></a></div>
   <div class="xmas-card" aria-hidden="true"><span class="xmas-script">{{ _('Merry Christmas') }}</span><span class="xmas-card-sub">{{ _('Happy Holidays') }}</span></div>
   <h1 class="auth-title">{{ _('Welcome back') }}</h1>
   <p class="sub auth-sub">{{ _('Sign in to manage your API keys, usage and balance.') }}</p>

@@ -134,8 +134,12 @@ try:
         and "vega-touch-icon.png" in brand_text and "Powered by Vega" in brand_text,
         "brand guide covers logo, favicon, touch icon and attribution",
     )
-    check("winged" in brand_text.lower() and "Space Grotesk" in brand_text and "Tabler" in brand_text,
-        "brand guide describes the illustrated logo and local fonts/icons")
+    check(
+        "four-point" in brand_text.lower() and "orbital" in brand_text.lower()
+        and "winged" not in brand_text.lower()
+        and "Space Grotesk" in brand_text and "Tabler" in brand_text,
+        "brand guide describes the four-point orbital logo and local fonts/icons",
+    )
     check(
         "#070516" in brand_text and "#C9963A" in brand_text and "Playfair Display" in brand_text,
         "brand guide documents palette and typography",
@@ -176,9 +180,18 @@ try:
         check("fonts.googleapis" not in src and "cdn." not in src, f"{name} has no CDN references")
     topbar_src = (ROOT / "app" / "templates" / "_app_topbar.html").read_text(encoding="utf-8")
     check("_vega_attrib.html" not in topbar_src and "Powered by" not in topbar_src, "app top bar has no attribution plaque")
-    for name in ("public_base.html", "portal_base.html", "base.html", "login.html"):
+    public_base_src = (ROOT / "app" / "templates" / "public_base.html").read_text(encoding="utf-8")
+    pub_header_src = public_base_src.split('<header class="pub-top">')[1].split("</header>")[0]
+    check("_vega_mark.html" in public_base_src and 'class="pub-foot-brand"' in public_base_src,
+          "public footer brand block uses the Vega logo mark")
+    check("_vega_mark.html" not in pub_header_src and "vega-mark-img" not in pub_header_src,
+          "public top header has no Vega logo mark")
+    for name in ("_app_topbar.html", "portal_base.html", "base.html", "login.html",
+                 "portal_auth_base.html", "portal_signin.html", "portal_signup.html",
+                 "portal_email_signin.html", "portal_email_verify.html"):
         src = (ROOT / "app" / "templates" / name).read_text(encoding="utf-8")
-        check("_vega_mark.html" in src, f"{name} uses the Vega logo mark")
+        check("_vega_mark.html" not in src and "vega-mark-img" not in src,
+              f"{name} has no top/auth/sidebar Vega logo mark")
     for name in ("portal_base.html", "base.html", "login.html", "portal_auth_base.html"):
         src = (ROOT / "app" / "templates" / name).read_text(encoding="utf-8")
         check("vega-touch-icon.png" in src and 'name="theme-color"' in src, f"{name} sets the touch icon and theme color")
@@ -197,7 +210,7 @@ try:
     check("prefers-reduced-motion" in css, "CSS respects reduced motion for microanimations")
     mark_src = (ROOT / "app" / "templates" / "_vega_mark.html").read_text(encoding="utf-8")
     attrib_src = (ROOT / "app" / "templates" / "_vega_attrib.html").read_text(encoding="utf-8")
-    check("vega-logo.png" in mark_src and "vega-mark-img" in mark_src, "logo mark uses the illustrated PNG logo")
+    check("vega-logo.png" in mark_src and "vega-mark-img" in mark_src, "logo mark uses the Vega PNG logo")
     check("vega-logo.png" in attrib_src and "vega-attrib" in attrib_src and "vega-gh-link" in attrib_src,
         "attribution partial has the logo, Powered by Vega and icon-only GitHub link")
     check("GitHub" not in attrib_src.replace("{{ vega_name }}", ""), "attribution partial does not print the GitHub name as visible text")
@@ -232,7 +245,6 @@ try:
             check(r.status_code == 200, f"{path} loads")
             check(has_attribution(r.text), f"{path} shows the minimal bottom attribution")
             check(has_icon_only_repo_link(r.text), f"{path} has an icon-only repository link")
-            check(has_logo(r.text), f"{path} shows the Vega logo mark")
             check("img/vega-favicon.png" in r.text, f"{path} uses the PNG favicon")
             check("img/vega-touch-icon.png" in r.text, f"{path} links the Vega touch icon")
             check("Powered by Vega · GitHub" not in r.text, f"{path} has no old attribution pill text")
@@ -242,11 +254,17 @@ try:
                     f"{path} has no attribution in the top auth tools")
                 foot = re.search(r'<footer class="auth-foot">(.*?)</footer>', r.text, re.S)
                 check(bool(foot) and has_attribution(foot.group(1)), f"{path} places attribution in the bottom auth footer")
+                card = re.search(r'<form class="card login-card[^"]*"[^>]*>(.*?)</form>', r.text, re.S)
+                check(bool(card) and "vega-mark-img" not in card.group(1) and "brand-mark" not in card.group(1),
+                    f"{path} auth card has no Vega logo mark")
             else:
                 header = re.search(r'<header class="pub-top">(.*?)</header>', r.text, re.S)
-                check(bool(header) and has_logo(header.group(1)), f"{path} keeps the Vega logo in the top header")
+                check(bool(header) and "vega-mark-img" not in header.group(1) and "brand-mark" not in header.group(1),
+                    f"{path} top header has no Vega logo mark")
                 check(bool(header) and "Powered by" not in header.group(1) and "vega-attrib" not in header.group(1),
                     f"{path} has no attribution in the top header")
+                footer = re.search(r'<footer class="pub-foot">(.*?)</footer>', r.text, re.S)
+                check(bool(footer) and has_logo(footer.group(1)), f"{path} keeps the Vega logo in the public footer brand block")
 
         r = client.get("/")
         footer = re.search(r'<footer class="pub-foot">(.*?)</footer>', r.text, re.S)
@@ -260,11 +278,16 @@ try:
         check(r.status_code == 303, "admin can sign in")
         r = client.get("/admin")
         check(r.status_code == 200, "admin panel loads")
-        check(has_attribution(r.text) and has_logo(r.text), "admin panel shows the Vega logo and bottom attribution")
+        check(has_attribution(r.text), "admin panel shows the bottom attribution with the Vega logo")
         check(has_icon_only_repo_link(r.text), "admin panel has an icon-only repository link")
         topbar = re.search(r'<header class="app-topbar">(.*?)</header>', r.text, re.S)
         check(bool(topbar) and "Powered by" not in topbar.group(1) and "vega-attrib" not in topbar.group(1),
             "admin top bar has no attribution plaque")
+        check(bool(topbar) and "vega-mark-img" not in topbar.group(1) and "brand-mark" not in topbar.group(1),
+            "admin top bar has no Vega logo mark")
+        sidebar = re.search(r'<aside class="sidebar[^"]*"[^>]*>(.*?)</aside>', r.text, re.S)
+        check(bool(sidebar) and "vega-mark-img" not in sidebar.group(1) and "brand-mark" not in sidebar.group(1),
+            "admin sidebar has no Vega logo mark")
         main = re.search(r'<main class="main">(.*?)</main>', r.text, re.S)
         check(bool(main) and 'class="app-foot"' in main.group(1) and "Powered by" in main.group(1),
             "admin attribution sits at the bottom of the main content")
@@ -288,11 +311,16 @@ try:
         check(r.status_code == 303, "portal signup works")
         r = portal.get("/dashboard")
         check(r.status_code == 200, "portal dashboard loads")
-        check(has_attribution(r.text) and has_logo(r.text), "portal dashboard shows the Vega logo and bottom attribution")
+        check(has_attribution(r.text), "portal dashboard shows the bottom attribution with the Vega logo")
         check(has_icon_only_repo_link(r.text), "portal dashboard has an icon-only repository link")
         topbar = re.search(r'<header class="app-topbar">(.*?)</header>', r.text, re.S)
         check(bool(topbar) and "Powered by" not in topbar.group(1) and "vega-attrib" not in topbar.group(1),
             "portal top bar has no attribution plaque")
+        check(bool(topbar) and "vega-mark-img" not in topbar.group(1) and "brand-mark" not in topbar.group(1),
+            "portal top bar has no Vega logo mark")
+        sidebar = re.search(r'<aside class="sidebar[^"]*"[^>]*>(.*?)</aside>', r.text, re.S)
+        check(bool(sidebar) and "vega-mark-img" not in sidebar.group(1) and "brand-mark" not in sidebar.group(1),
+            "portal sidebar has no Vega logo mark")
         main = re.search(r'<main class="main">(.*?)</main>', r.text, re.S)
         check(bool(main) and 'class="app-foot"' in main.group(1) and "Powered by" in main.group(1),
             "portal attribution sits at the bottom of the main content")
@@ -306,15 +334,16 @@ try:
             r = anon.get(path)
             check(r.status_code == 200, f"rebranded {path} loads")
             check("Acme Gateway" in r.text, f"rebranded {path} shows the new site name")
-            check(has_attribution(r.text), f"rebranded {path} still shows Powered by Vega")
-            check(has_logo(r.text), f"rebranded {path} still shows the Vega logo")
+            check(has_attribution(r.text), f"rebranded {path} still shows Powered by Vega with the Vega logo")
             check(config.VEGA_REPO_URL in r.text, f"rebranded {path} still links the Vega repo")
         r = anon.get("/")
         header = re.search(r'<header class="pub-top">(.*?)</header>', r.text, re.S)
         footer = re.search(r'<footer class="pub-foot">(.*?)</footer>', r.text, re.S)
-        check(bool(header) and has_logo(header.group(1)) and "Powered by" not in header.group(1),
-            "rebranded top header keeps the Vega logo only")
-        check(bool(footer) and has_attribution(footer.group(1)), "rebranded public footer keeps the bottom attribution")
+        check(bool(header) and not has_logo(header.group(1)) and "vega-mark-img" not in header.group(1)
+            and "Powered by" not in header.group(1),
+            "rebranded top header has no Vega logo mark")
+        check(bool(footer) and has_logo(footer.group(1)) and has_attribution(footer.group(1)),
+            "rebranded public footer keeps the logo and bottom attribution")
         with session_scope() as db:
             runtime_settings.update(db, {"site_name": "Vega"})
         r = anon.get("/")

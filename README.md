@@ -24,12 +24,13 @@ More in the gallery: [public site & auth](docs/SCREENSHOTS.md#public-site) ·
 
 ## Brand
 
-![Vega brand sheet — illustrated logo, lockup, bottom attribution, palette and typography](docs/assets/brand-sheet.webp)
+![Vega brand sheet — logo, lockup, bottom attribution, palette and typography](docs/assets/brand-sheet.webp)
 
-Obsidian, amethyst, cyber cyan and champagne gold: an illustrated winged-star emblem on a jewel tile,
-serif wordmark, minimal cybercore surfaces and a quiet bottom “Powered by Vega” attribution with an
-icon-only repository link. Logo files, palette, typography and usage rules: [docs/BRAND.md](docs/BRAND.md) ·
-Third-party font and icon licenses: [docs/THIRD-PARTY.md](docs/THIRD-PARTY.md).
+Obsidian, amethyst, cyber cyan and champagne gold: a minimal four-point Vega star inside a tilted
+violet-to-cyan orbital ring on an obsidian tile, serif wordmark, minimal cybercore surfaces and a quiet
+bottom “Powered by Vega” attribution with an icon-only repository link. Logo files, palette, typography and
+usage rules: [docs/BRAND.md](docs/BRAND.md) · Third-party font and icon licenses:
+[docs/THIRD-PARTY.md](docs/THIRD-PARTY.md).
 
 Stack: FastAPI, SQLAlchemy + SQLite, httpx, Jinja2 templates, vanilla JS. No CDN, no build step. Built and
 tested on CPython 3.13+.
@@ -394,11 +395,12 @@ see [LICENSE](LICENSE), [NOTICE](NOTICE) and [ATTRIBUTION.md](ATTRIBUTION.md). T
 You may modify, reimplement and rebrand the landing page/product name (`site_name` in Settings). However,
 every deployed copy and derivative work must keep the Vega identity visible:
 
-- the **Vega logo** (illustrated winged-star mark) next to the product/site name in the top header of every
-  page;
-- a minimal bottom attribution area on every page with the **Vega logo**, a visible **“Powered by Vega”**
-  link to <https://github.com/Kae1en/vega>, and a repository link (an icon-only GitHub link with an
-  accessible label is fine — the repository name need not appear as visible text);
+- a minimal bottom attribution area on every page with the **Vega logo** (four-point star and orbital-ring
+  mark), a visible **“Powered by Vega”** link to <https://github.com/Kae1en/vega>, and a repository link
+  (an icon-only GitHub link with an accessible label is fine — the repository name need not appear as
+  visible text);
+- the Vega logo beside the product/site name in the public footer brand block (top headers, sidebars and
+  auth cards use a text-only wordmark);
 - the `LICENSE`, `NOTICE` and `ATTRIBUTION.md` files and all source notices.
 
 The logo, bottom attribution bar and repository link must not be removed, hidden, obscured or disabled on

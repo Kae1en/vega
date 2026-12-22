@@ -1,7 +1,7 @@
 # Third-Party Assets
 
 Vega ships with no CDN or build step: every font, icon and image is served locally from `app/static/`.
-The project's own brand assets (illustrated logo, touch icon, banner, brand sheet, screenshots) are covered
+The project's own brand assets (Vega logo, touch icon, banner, brand sheet, screenshots) are covered
 by [`IMAGE-LICENSES.md`](IMAGE-LICENSES.md). The third-party assets below retain their original licenses.
 
 ## Fonts — SIL Open Font License 1.1
@@ -30,6 +30,7 @@ Language flag SVGs in `app/static/flags/` are original small vector graphics shi
 
 ## Demo imagery
 
-The illustrated Vega logo mark was generated for this project with an AI image model and is original to the
-project; it is not derived from any third-party stock asset. Provider names shown in demo screenshots are
-trademarks of their respective owners and are used only for identification.
+The Vega logo mark (four-point star, dark circle and violet-to-cyan orbital ring on an obsidian tile) was
+generated for this project with an AI image model and is original to the project; it is not derived from
+any third-party stock asset. Provider names shown in demo screenshots are trademarks of their respective
+owners and are used only for identification.

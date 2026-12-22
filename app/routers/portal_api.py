@@ -600,6 +600,28 @@ def portal_status(
     providers = _provider_rows(db)
     degraded = [p["name"] for p in providers if p["status"] != "operational"]
 
+    buckets, _ = _buckets(db, [serving], 24)
+    recent_error_rows = db.execute(
+        select(
+            RequestLog.ts,
+            RequestLog.model,
+            RequestLog.status_code,
+            RequestLog.latency_ms,
+        )
+        .where(RequestLog.ts >= since, serving, RequestLog.success.is_(False))
+        .order_by(RequestLog.id.desc())
+        .limit(6)
+    ).all()
+    recent_errors = [
+        {
+            "ts": iso(ts),
+            "model": model or "—",
+            "status_code": int(code or 0),
+            "latency_ms": int(lat or 0),
+        }
+        for ts, model, code, lat in recent_error_rows
+    ]
+
     return {
         "window_hours": 24,
         "overall": code,
@@ -613,9 +635,23 @@ def portal_status(
             "tokens": tokens,
             "avg_latency_ms": int(latency) if requests else 0,
         },
+        "buckets": buckets,
         "models": models,
         "providers_total": len(providers),
         "providers_degraded": degraded,
+        "providers": [
+            {
+                "name": p["name"],
+                "status": p["status"],
+                "status_label": p["status_label"],
+                "model_count": p["model_count"],
+                "requests_24h": p["requests_24h"],
+                "success_rate_24h": p["success_rate_24h"],
+                "avg_latency_ms": p["avg_latency_ms"],
+            }
+            for p in providers
+        ],
+        "recent_errors": recent_errors,
         "capacity": {
             "models_available": len(routing.list_models(None)),
             "providers_available": len(providers),

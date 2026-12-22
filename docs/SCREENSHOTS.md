@@ -30,7 +30,7 @@ fictional data and a mock OpenAI-compatible upstream. Desktop captures are 1440�
 | ![Customer playground](screenshots/portal-playground.webp)<br>**Playground** — billed through the real routing path | ![API keys](screenshots/portal-keys.webp)<br>**API keys** — usage, limits and last-used time |
 | ![Create key dialog](screenshots/portal-key-modal.webp)<br>**Create key** — quota, RPM limit, expiry, model allow-list | ![Model catalog](screenshots/portal-models.webp)<br>**Model catalog** — prices, context limits and pools |
 | ![Usage and requests](screenshots/portal-usage.webp)<br>**Usage** — requests, tokens, success rate and spend | ![Billing](screenshots/portal-billing.webp)<br>**Billing** — balance, spend, ledger and vouchers |
-| ![Status](screenshots/portal-status.webp)<br>**Status** — model reliability, capacity and provider health | ![Providers](screenshots/portal-providers.webp)<br>**Providers** — upstream provider overview |
+| ![Status](screenshots/portal-status.webp)<br>**Status** — live reliability console with success gauge, 24h request heartbeat, model reliability, capacity, provider health and recent errors | ![Providers](screenshots/portal-providers.webp)<br>**Providers** — upstream provider overview |
 | ![Affiliate](screenshots/portal-affiliate.webp)<br>**Affiliate** — referral link, referred users and commissions | ![Profile](screenshots/portal-account.webp)<br>**Profile** — avatar, password and sign-in methods |
 
 ## Admin panel

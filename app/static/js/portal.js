@@ -596,44 +596,132 @@
   // ------------------------------------------------------------ status
 
   function initStatus() {
+    const gauge = $("s-gauge");
+    const gaugeLen = 2 * Math.PI * 52;
+
+    function renderHeartbeat(buckets) {
+      const el = $("s-heartbeat");
+      if (!el) return;
+      const data = buckets || [];
+      if (!data.length) {
+        el.innerHTML = `<div class="status-heartbeat-empty">${esc(t("No requests recorded in this window yet."))}</div>`;
+        return;
+      }
+      const max = Math.max(1, ...data.map((b) => b.ok + b.err));
+      el.innerHTML = data
+        .map((b) => {
+          const total = b.ok + b.err;
+          const h = total ? Math.max(9, Math.round((total / max) * 100)) : 4;
+          const errPct = total ? Math.round((b.err / total) * 100) : 0;
+          const cls = !total ? "zero" : b.err === 0 ? "ok" : b.ok / total >= 0.9 ? "warn" : "err";
+          const hour = new Date(b.t).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" });
+          const label = t("{ok} ok · {err} errors", { ok: fmtInt(b.ok), err: fmtInt(b.err) });
+          return `<span class="hb-bar ${cls}" style="--h:${h}%" title="${esc(hour + " · " + label)}" aria-label="${esc(hour + " · " + label)}"><i style="height:${errPct}%"></i></span>`;
+        })
+        .join("");
+    }
+
     async function load() {
       try {
         const d = await papi("/status");
-        $("s-orb").className = "status-orb " + d.overall;
+        const overall = d.overall || "operational";
+        const hero = $("s-hero");
+        if (hero) hero.className = "status-console " + overall;
+        $("s-orb").className = "status-orb " + overall;
         $("s-label").textContent = t(d.status_label);
         $("s-updated").textContent = t("Updated {when} · {hours}h rolling window", { when: fmtDate(d.updated_at), hours: d.window_hours });
         $("s-req").textContent = fmtInt(d.totals.requests);
+        $("s-err").textContent = fmtInt(d.totals.errors);
         $("s-rate").textContent = pct(d.totals.success_rate);
         $("s-lat").textContent = d.totals.requests ? fmtInt(d.totals.avg_latency_ms) + " ms" : "—";
         $("s-tok").textContent = fmtCompact(d.totals.tokens);
 
-        $("s-models").innerHTML = d.models.length
-          ? d.models
-              .map(
-                (m) => `<tr>
-                  <td class="mono">${esc(m.model)}</td>
+        if (gauge) {
+          const rate = d.totals.success_rate === null || d.totals.success_rate === undefined ? 0 : d.totals.success_rate;
+          const clamped = Math.max(0, Math.min(1, rate));
+          gauge.style.strokeDasharray = gaugeLen.toFixed(2);
+          gauge.style.strokeDashoffset = (gaugeLen * (1 - clamped)).toFixed(2);
+        }
+
+        renderHeartbeat(d.buckets);
+
+        const models = d.models || [];
+        const maxReq = Math.max(1, ...models.map((m) => m.requests || 0));
+        const maxLat = Math.max(1, ...models.map((m) => m.avg_latency_ms || 0));
+        const countEl = $("s-model-count");
+        if (countEl) {
+          countEl.textContent = tn("{n} model tracked", "{n} models tracked", models.length, { n: fmtInt(models.length) });
+        }
+        $("s-models").innerHTML = models.length
+          ? models
+              .map((m) => {
+                const cls = m.status === "operational" ? "ok" : m.status === "degraded" ? "warn" : "err";
+                const ratePct = Math.max(0, Math.min(100, (Number(m.success_rate) || 0) * 100));
+                const reqPct = Math.max(6, Math.round(((m.requests || 0) / maxReq) * 100));
+                const latPct = Math.max(4, Math.round(((m.avg_latency_ms || 0) / maxLat) * 100));
+                return `<tr>
+                  <td class="mono status-model-name">${esc(m.model)}</td>
                   <td>${statusBadge(m.status, m.status_label)}</td>
-                  <td class="num">${fmtInt(m.requests)}</td>
-                  <td class="num">${pct(m.success_rate)}</td>
-                  <td class="num">${fmtInt(m.avg_latency_ms)} ms</td>
-                </tr>`
-              )
+                  <td class="num"><div class="rel-cell"><span>${fmtInt(m.requests)}</span><i class="rel-bar accent"><b style="width:${reqPct}%"></b></i></div></td>
+                  <td class="num"><div class="rel-cell"><span>${pct(m.success_rate)}</span><i class="rel-bar ${cls}"><b style="width:${ratePct}%"></b></i></div></td>
+                  <td class="num"><div class="rel-cell"><span>${fmtInt(m.avg_latency_ms)} ms</span><i class="rel-bar lat"><b style="width:${latPct}%"></b></i></div></td>
+                </tr>`;
+              })
               .join("")
           : `<tr><td colspan="5" class="empty">${esc(t("No model traffic in the last 24 hours."))}</td></tr>`;
 
         $("s-cap-models").textContent = fmtInt(d.capacity.models_available);
         $("s-cap-providers").textContent = fmtInt(d.capacity.providers_available);
         $("s-cap-channels").textContent = t("{enabled} of {total}", { enabled: fmtInt(d.capacity.channels_enabled), total: fmtInt(d.capacity.channels_total) });
+        const capBar = $("s-cap-bar");
+        if (capBar) {
+          const ratio = d.capacity.channels_total ? d.capacity.channels_enabled / d.capacity.channels_total : 0;
+          capBar.style.width = Math.max(0, Math.min(100, Math.round(ratio * 100))) + "%";
+        }
 
+        const providers = d.providers || [];
         const degraded = d.providers_degraded || [];
-        if (!d.providers_total) {
+        const providerCount = $("s-provider-count");
+        if (providerCount) {
+          providerCount.textContent = `${fmtInt(d.providers_total - degraded.length)}/${fmtInt(d.providers_total)}`;
+          providerCount.className = "badge " + (degraded.length ? "warn" : d.providers_total ? "ok" : "");
+        }
+        if (!providers.length) {
           $("s-degraded").innerHTML = `<span class="sub">${esc(t("No providers connected yet."))}</span>`;
-        } else if (degraded.length) {
-          $("s-degraded").innerHTML = degraded
-            .map((name) => `<span class="badge warn"><span class="dot"></span>${esc(name)}</span>`)
-            .join("");
         } else {
-          $("s-degraded").innerHTML = `<span class="badge ok"><span class="dot"></span>${esc(tn("All {n} provider operational", "All {n} providers operational", d.providers_total, { n: fmtInt(d.providers_total) }))}</span>`;
+          $("s-degraded").innerHTML = providers
+            .map((p) => {
+              const cls = p.status === "operational" ? "ok" : p.status === "degraded" ? "warn" : "err";
+              const traffic = p.requests_24h
+                ? t("{n} req · {rate} · {ms} ms", { n: fmtInt(p.requests_24h), rate: pct(p.success_rate_24h), ms: fmtInt(p.avg_latency_ms) })
+                : t("No traffic in the last 24 hours");
+              return `<div class="status-provider-row">
+                <span class="provider-dot ${cls}" aria-hidden="true"></span>
+                <div class="status-provider-main">
+                  <strong>${esc(p.name)}</strong>
+                  <span class="sub">${esc(traffic)}</span>
+                </div>
+                <span class="badge ${cls}"><span class="dot"></span>${esc(t(p.status_label))}</span>
+              </div>`;
+            })
+            .join("");
+        }
+
+        const errors = d.recent_errors || [];
+        if (!errors.length) {
+          $("s-errors").innerHTML = `<div class="status-error-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-circle-check"/></svg><span>${esc(t("No errors in the last 24 hours."))}</span></div>`;
+        } else {
+          $("s-errors").innerHTML = errors
+            .map(
+              (e) => `<div class="status-error-row">
+                <span class="status-error-code mono">${esc(String(e.status_code || t("Error")))}</span>
+                <div class="status-error-main">
+                  <strong class="mono">${esc(e.model)}</strong>
+                  <span class="sub">${esc(fmtAgo(e.ts))} · ${fmtInt(e.latency_ms)} ms</span>
+                </div>
+              </div>`
+            )
+            .join("");
         }
       } catch (err) {
         toast(err.message, "err");

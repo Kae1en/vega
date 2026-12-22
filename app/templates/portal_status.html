@@ -1,54 +1,143 @@
 {% extends "portal_base.html" %}
 {% block title %}{{ _('Status') }}{% endblock %}
 {% block content %}
-<div class="page-head">
+<div class="page-head status-page-head">
   <div>
     <h1>{{ _('Status & reliability') }}</h1>
     <p>{{ _('A live view of gateway reliability over the last 24 hours, measured from real requests routed through the platform.') }}</p>
   </div>
-  <div class="actions"><button class="btn" id="s-refresh" type="button">{{ _('Refresh') }}</button></div>
+  <div class="actions">
+    <span class="status-live"><i></i>{{ _('Live') }}</span>
+    <button class="btn" id="s-refresh" type="button"><svg class="ico"><use href="#i-refresh"/></svg>{{ _('Refresh') }}</button>
+  </div>
 </div>
 
-<div class="card status-hero" id="s-hero">
-  <div class="status-hero-main">
-    <span class="status-orb" id="s-orb"></span>
-    <div>
-      <div class="sub">{{ _('Gateway status · last 24 hours') }}</div>
+<section class="status-console" id="s-hero" aria-live="polite">
+  <div class="status-console-main">
+    <div class="status-gauge">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="status-gauge-track" cx="60" cy="60" r="52"></circle>
+        <circle class="status-gauge-fill" id="s-gauge" cx="60" cy="60" r="52"></circle>
+      </svg>
+      <div class="status-gauge-center">
+        <strong id="s-rate">—</strong>
+        <span>{{ _('Success rate') }}</span>
+      </div>
+    </div>
+    <div class="status-console-copy">
+      <div class="status-console-kicker"><span class="status-orb" id="s-orb"></span>{{ _('Gateway status · last 24 hours') }}</div>
       <div class="status-label" id="s-label">{{ _('Checking…') }}</div>
-      <div class="sub" id="s-updated">{{ _('Loading latest measurements…') }}</div>
+      <div class="status-console-updated" id="s-updated">{{ _('Loading latest measurements…') }}</div>
     </div>
   </div>
-  <div class="status-hero-stats">
-    <div><span class="sub">{{ _('Requests') }}</span><strong id="s-req">—</strong></div>
-    <div><span class="sub">{{ _('Success rate') }}</span><strong id="s-rate">—</strong></div>
-    <div><span class="sub">{{ _('Avg latency') }}</span><strong id="s-lat">—</strong></div>
-    <div><span class="sub">{{ _('Tokens') }}</span><strong id="s-tok">—</strong></div>
+  <div class="status-readouts">
+    <div class="status-readout">
+      <span class="status-readout-label">{{ _('Requests') }}</span>
+      <strong id="s-req">—</strong>
+    </div>
+    <div class="status-readout">
+      <span class="status-readout-label">{{ _('Errors') }}</span>
+      <strong id="s-err">—</strong>
+    </div>
+    <div class="status-readout">
+      <span class="status-readout-label">{{ _('Avg latency') }}</span>
+      <strong id="s-lat">—</strong>
+    </div>
+    <div class="status-readout">
+      <span class="status-readout-label">{{ _('Tokens') }}</span>
+      <strong id="s-tok">—</strong>
+    </div>
   </div>
-</div>
+  <div class="status-heartbeat">
+    <div class="status-heartbeat-head">
+      <div class="status-heartbeat-title">
+        <span>{{ _('Request heartbeat') }}</span>
+        <span class="sub">{{ _('Hourly outcomes · last 24 hours') }}</span>
+      </div>
+      <div class="status-legend">
+        <span class="status-legend-item ok"><i></i>{{ _('ok') }}</span>
+        <span class="status-legend-item err"><i></i>{{ _('errors') }}</span>
+      </div>
+    </div>
+    <div class="status-heartbeat-bars" id="s-heartbeat" role="img" aria-label="{{ _('Request heartbeat') }}"></div>
+    <div class="status-heartbeat-axis"><span>-24h</span><span>-12h</span><span>{{ _('Now') }}</span></div>
+  </div>
+</section>
 
-<div class="grid split" style="margin-top:16px">
-  <div class="card">
-    <div class="card-head"><h2>{{ _('Model reliability') }}</h2><span class="sub">{{ _('last 24 hours') }}</span></div>
+<div class="status-grid">
+  <div class="card status-models">
+    <div class="card-head status-card-head">
+      <div>
+        <h2>{{ _('Model reliability') }}</h2>
+        <p class="sub">{{ _('last 24 hours') }} · <span id="s-model-count">—</span></p>
+      </div>
+      <span class="status-card-glyph" aria-hidden="true"><svg><use href="#i-activity"/></svg></span>
+    </div>
     <div class="table-wrap">
-      <table class="table">
-        <thead><tr><th>{{ _('Model') }}</th><th>{{ _('Status') }}</th><th class="num">{{ _('Requests') }}</th><th class="num">{{ _('Success') }}</th><th class="num">{{ _('Avg latency') }}</th></tr></thead>
+      <table class="table status-models-table">
+        <thead>
+          <tr>
+            <th>{{ _('Model') }}</th>
+            <th>{{ _('Status') }}</th>
+            <th class="num">{{ _('Requests') }}</th>
+            <th class="num">{{ _('Success') }}</th>
+            <th class="num">{{ _('Avg latency') }}</th>
+          </tr>
+        </thead>
         <tbody id="s-models"><tr><td colspan="5" class="empty">{{ _('Loading…') }}</td></tr></tbody>
       </table>
     </div>
   </div>
-  <div class="stack">
-    <div class="card card-pad">
-      <h2 style="font-size:15px">{{ _('Capacity') }}</h2>
-      <div class="stack" style="gap:10px;margin-top:12px">
-        <div class="inline" style="justify-content:space-between"><span class="sub">{{ _('Models available') }}</span><strong id="s-cap-models">—</strong></div>
-        <div class="inline" style="justify-content:space-between"><span class="sub">{{ _('Providers connected') }}</span><strong id="s-cap-providers">—</strong></div>
-        <div class="inline" style="justify-content:space-between"><span class="sub">{{ _('Channels enabled') }}</span><strong id="s-cap-channels">—</strong></div>
+
+  <div class="stack status-side">
+    <div class="card card-pad status-capacity">
+      <div class="status-card-title-row">
+        <h2>{{ _('Capacity') }}</h2>
+        <span class="status-card-glyph" aria-hidden="true"><svg><use href="#i-gauge"/></svg></span>
+      </div>
+      <div class="cap-list">
+        <div class="cap-row">
+          <span class="cap-ico" aria-hidden="true"><svg><use href="#i-cube"/></svg></span>
+          <div class="cap-main">
+            <span class="sub">{{ _('Models available') }}</span>
+            <strong id="s-cap-models">—</strong>
+          </div>
+        </div>
+        <div class="cap-row">
+          <span class="cap-ico" aria-hidden="true"><svg><use href="#i-server"/></svg></span>
+          <div class="cap-main">
+            <span class="sub">{{ _('Providers connected') }}</span>
+            <strong id="s-cap-providers">—</strong>
+          </div>
+        </div>
+        <div class="cap-row cap-row-meter">
+          <span class="cap-ico" aria-hidden="true"><svg><use href="#i-route"/></svg></span>
+          <div class="cap-main">
+            <span class="sub">{{ _('Channels enabled') }}</span>
+            <strong id="s-cap-channels">—</strong>
+            <div class="cap-meter" aria-hidden="true"><i id="s-cap-bar"></i></div>
+          </div>
+        </div>
       </div>
     </div>
-    <div class="card card-pad">
-      <h2 style="font-size:15px">{{ _('Provider health') }}</h2>
-      <div id="s-degraded" class="chips" style="margin-top:10px"><span class="sub">{{ _('Loading…') }}</span></div>
+
+    <div class="card card-pad status-providers">
+      <div class="status-card-title-row">
+        <h2>{{ _('Provider health') }}</h2>
+        <span class="badge" id="s-provider-count">—</span>
+      </div>
+      <div class="status-provider-list" id="s-degraded"><div class="sub">{{ _('Loading…') }}</div></div>
+    </div>
+
+    <div class="card card-pad status-errors">
+      <div class="status-card-title-row">
+        <h2>{{ _('Recent errors') }}</h2>
+        <span class="status-card-glyph" aria-hidden="true"><svg><use href="#i-alert"/></svg></span>
+      </div>
+      <div class="status-error-list" id="s-errors"><div class="sub">{{ _('Loading…') }}</div></div>
     </div>
   </div>
 </div>
+
+<p class="status-note">{{ _('Measured from real requests routed through {site}. Client-side errors are excluded.', site=site_name) }}</p>
 {% endblock %}
