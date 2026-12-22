@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0a20">
   <title>{% block title %}{{ site_name }}{% endblock %} · {{ site_name }}</title>
   <meta name="description" content="{{ _('{site} — one OpenAI-compatible endpoint for every model, with web search, automatic failover, usage tracking and per-key quotas.', site=site_name) }}">
   <script nonce="{{ csp_nonce }}">
@@ -13,6 +14,7 @@
     } catch (e) {}
   </script>
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', path='img/vega-logo.svg') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', path='img/vega-touch-icon.png') }}">
   <link rel="stylesheet" href="{{ url_for('static', path='css/app.css') }}?v={{ v }}">
 </head>
 <body class="pub">
@@ -101,7 +103,7 @@
       <div class="pub-foot-bottom">
         <span>{{ site_name }} · {{ _('OpenAI-compatible AI gateway') }}</span>
         <span class="pub-foot-links">
-          <a class="vega-foot-link" href="{{ vega_repo_url }}" target="_blank" rel="noopener noreferrer">Powered by {{ vega_name }}</a>
+          <a class="vega-foot-link" href="{{ vega_repo_url }}" target="_blank" rel="noopener noreferrer"><img class="vega-foot-logo" src="{{ url_for('static', path='img/vega-logo.svg') }}" alt="" width="32" height="32"><span>Powered by {{ vega_name }}</span></a>
           <a href="{{ vega_repo_url }}" target="_blank" rel="noopener noreferrer">{{ vega_repo_url|replace('https://', '') }}</a>
           <a href="/login">{{ _('Admin sign in') }}</a>
         </span>

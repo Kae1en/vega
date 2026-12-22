@@ -161,9 +161,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .app-menu-btn .ico-close { display: none; }
 body.nav-open .app-menu-btn .ico-open { display: none; }
 body.nav-open .app-menu-btn .ico-close { display: block; }
-.app-topbar .app-topbar-brand { color: var(--text); padding: 0; font-size: 15.5px; gap: 9px; min-width: 0; }
+.app-topbar .app-topbar-brand { color: var(--text); padding: 0; font-size: 18px; gap: 9px; min-width: 0; }
 .app-topbar .app-topbar-brand:hover { color: var(--text); }
-.app-topbar .app-topbar-brand .brand-mark { width: 30px; height: 30px; border-radius: 9px; font-size: 14px; }
+.app-topbar .app-topbar-brand .brand-mark { width: 30px; height: 30px; border-radius: 9px; }
 .app-topbar-title {
   margin-left: 0; flex: 1 1 auto; font-size: 12.5px; font-weight: 600; color: var(--muted);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
@@ -180,41 +180,97 @@ body.nav-open .app-menu-btn .ico-close { display: block; }
   .sidebar { top: 56px; height: calc(100vh - 56px); }
 }
 .app-scrim { display: none; }
-.brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px; color: #fff; font-weight: 700; font-size: 16px; letter-spacing: -0.2px; }
+:root {
+  --brand-serif: "Playfair Display", "Didot", "Bodoni MT", "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif;
+  --gold-hi: #fff8dc;
+  --gold-mid: #efd287;
+  --gold-deep: #c08c34;
+  --gold-ink: #e9dcb6;
+}
+
+/* ---------- Vega brand identity (logo, wordmark, attribution) ---------- */
+.brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px; color: #fff; font-family: var(--brand-serif); font-weight: 700; font-size: 19px; letter-spacing: 0.005em; line-height: 1.15; }
+.brand > span:last-child, .brand .brand-link > span:last-child { white-space: nowrap; }
 a.brand { text-decoration: none; }
 .sidebar a.brand:hover { color: #fff; }
 [data-theme="christmas"] .sidebar a.brand:hover { color: var(--text); }
 .login-card a.brand:hover { color: var(--text); }
 .brand-mark {
   width: 32px; height: 32px; border-radius: 10px; flex: none;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  box-shadow: 0 4px 14px -4px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.28);
-  display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 15px;
+  display: grid; place-items: center; background: transparent;
 }
-.brand-mark .vega-v { width: 70%; height: 70%; display: block; }
+.brand-mark .vega-v {
+  width: 100%; height: 100%; display: block; border-radius: 26%;
+  filter: drop-shadow(0 4px 10px rgba(10, 6, 36, 0.28));
+}
 
-/* Vega attribution (required by LICENSE / NOTICE / ATTRIBUTION.md — do not hide or remove) */
+/* Premium attribution plaque (required by LICENSE / NOTICE / ATTRIBUTION.md — do not hide or remove) */
 .vega-attrib {
-  display: inline-flex; align-items: center; gap: 6px; flex: none;
-  padding: 5px 9px 5px 5px; border-radius: 999px;
-  border: 1px solid var(--line); background: var(--panel);
-  color: var(--muted); font-size: 11.5px; font-weight: 600; line-height: 1;
-  text-decoration: none; white-space: nowrap; box-shadow: var(--shadow-sm);
-  transition: color 0.14s, border-color 0.14s, background 0.14s;
+  display: inline-flex; align-items: center; gap: 7px; flex: none;
+  padding: 4px 11px 4px 4px; border-radius: 999px;
+  position: relative; overflow: hidden;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 46%) padding-box,
+    linear-gradient(135deg, #0c0a20 0%, #171243 52%, #2a1d6e 100%) padding-box,
+    linear-gradient(135deg, #fff3c4 0%, #d9ab4f 26%, #8a6420 48%, #f4d98c 72%, #c9963a 100%) border-box;
+  color: var(--gold-ink); font-size: 11px; font-weight: 600; line-height: 1;
+  text-decoration: none; white-space: nowrap;
+  box-shadow: 0 1px 1px rgba(5, 4, 18, 0.28), 0 6px 16px -8px rgba(12, 8, 40, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: box-shadow 0.18s, transform 0.18s, color 0.18s;
 }
-.vega-attrib:hover { color: var(--text); border-color: var(--line-strong); background: var(--panel-2); }
+.vega-attrib::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 42%; left: -60%;
+  background: linear-gradient(100deg, transparent, rgba(255, 244, 206, 0.28), transparent);
+  transform: skewX(-18deg); pointer-events: none; transition: left 0.55s ease;
+}
+.vega-attrib:hover {
+  color: #fff3d1;
+  box-shadow: 0 1px 1px rgba(5, 4, 18, 0.28), 0 8px 22px -8px rgba(201, 150, 58, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.vega-attrib:hover::after { left: 120%; }
 .vega-attrib-mark {
-  width: 18px; height: 18px; border-radius: 6px; flex: none;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  display: grid; place-items: center;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  width: 21px; height: 21px; border-radius: 7px; flex: none; display: block;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
 }
-.vega-attrib-mark svg { width: 14px; height: 14px; display: block; }
-.vega-attrib-text strong { font-weight: 750; color: var(--text); }
-.vega-attrib .vega-gh { width: 13px; height: 13px; flex: none; opacity: 0.7; }
+.vega-attrib-mark img { width: 100%; height: 100%; display: block; }
+.vega-attrib-text {
+  display: inline-flex; align-items: baseline; gap: 4px;
+  font-size: 8.8px; font-weight: 600; letter-spacing: 0.11em; text-transform: uppercase; color: #cbbd98;
+}
+.vega-attrib-text strong {
+  font-family: var(--brand-serif); font-size: 12.5px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase; color: #f2dc9e; padding-right: 1px;
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .vega-attrib-text strong {
+    background: linear-gradient(180deg, #fffbe8 8%, #f3dc9c 46%, #d2a349 82%, #f5e2aa 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+}
+.vega-attrib .vega-gh { width: 13px; height: 13px; flex: none; color: #d9c58f; opacity: 0.85; }
 .vega-attrib:hover .vega-gh { opacity: 1; }
-.vega-side-link { font-weight: 600; }
-.pub-foot .vega-foot-link { color: var(--text); font-weight: 600; }
+
+.sidebar-foot a.vega-side-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 10px; border-radius: 11px;
+  font-weight: 600; font-size: 12px; letter-spacing: 0.01em; color: #ecd9a4;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 50%) padding-box,
+    linear-gradient(135deg, rgba(24, 19, 70, 0.92), rgba(44, 30, 110, 0.92)) padding-box,
+    linear-gradient(135deg, #fff3c4 0%, #d9ab4f 28%, #8a6420 50%, #f4d98c 74%, #c9963a 100%) border-box;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 14px -8px rgba(4, 3, 16, 0.6);
+  transition: box-shadow 0.18s, color 0.18s;
+}
+.sidebar-foot a.vega-side-link:hover {
+  color: #fff3d1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 18px -8px rgba(201, 150, 58, 0.5);
+}
+.vega-side-logo { width: 19px; height: 19px; border-radius: 6px; flex: none; display: block; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4)); }
+
+.pub-foot .vega-foot-link { display: inline-flex; align-items: center; gap: 6px; color: var(--text); font-weight: 600; }
+.vega-foot-logo { width: 18px; height: 18px; border-radius: 5px; display: block; filter: drop-shadow(0 2px 4px rgba(10, 6, 36, 0.25)); }
 .nav { display: flex; flex-direction: column; gap: 3px; }
 .nav a {
   display: flex; align-items: center; gap: 11px;
@@ -622,13 +678,18 @@ dialog.modal.wide { width: min(920px, calc(100vw - 24px)); }
 .login-wrap {
   min-height: 100vh; display: grid; place-items: center; padding: 20px;
   background:
+    radial-gradient(560px 260px at 50% -10%, rgba(217, 171, 79, 0.12), transparent 70%),
     radial-gradient(700px 380px at 20% 0%, var(--accent-soft), transparent 65%),
     radial-gradient(620px 360px at 85% 100%, rgba(139, 92, 246, 0.12), transparent 60%),
     var(--bg);
 }
-.login-card { width: min(400px, 100%); padding: 34px; border-radius: 20px; box-shadow: var(--shadow-lg); }
-.login-card .brand { color: var(--text); padding: 0 0 20px; font-size: 18px; }
-.login-card .brand-mark { width: 36px; height: 36px; border-radius: 11px; font-size: 16px; }
+.login-card { position: relative; overflow: hidden; width: min(400px, 100%); padding: 34px; border-radius: 20px; box-shadow: var(--shadow-lg); }
+.login-card::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #d9ab4f 18%, #f7e3a6 50%, #d9ab4f 82%, transparent);
+}
+.login-card .brand { color: var(--text); padding: 0 0 20px; font-size: 20px; }
+.login-card .brand-mark { width: 36px; height: 36px; border-radius: 11px; }
 .alert { padding: 10px 12px; border-radius: 10px; margin-bottom: 14px; font-weight: 550; }
 .alert.err { background: var(--err-soft); color: var(--err); }
 
@@ -679,7 +740,7 @@ body.pub {
 }
 .pub-wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 .pub-top-in { display: flex; align-items: center; gap: 20px; height: 64px; }
-.pub-brand { color: var(--text); padding: 0; font-size: 16.5px; }
+.pub-brand { color: var(--text); padding: 0; font-size: 19px; }
 .pub-brand:hover { color: var(--text); }
 .pub-brand .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
 .pub-nav { display: flex; gap: 2px; margin-left: 10px; flex: 1; }
@@ -964,34 +1025,31 @@ body.pub-menu-open .pub-menu-btn .ico-close { display: block; }
   background: linear-gradient(90deg, transparent, rgba(184, 145, 47, 0.55) 18%, rgba(184, 145, 47, 0.55) 82%, transparent);
 }
 [data-theme="christmas"] .pub-top-in { height: 70px; }
-[data-theme="christmas"] .brand { font-weight: 600; }
-[data-theme="christmas"] .pub-brand { font-size: 19px; letter-spacing: 0.01em; }
+[data-theme="christmas"] .pub-brand { letter-spacing: 0.01em; }
 
-/* brand mark: pine seal with a champagne star */
-[data-theme="christmas"] .brand-mark {
-  background: linear-gradient(150deg, #2c6353 0%, #1f4a3d 55%, #173a30 100%);
-  box-shadow: 0 0 0 1px rgba(184, 145, 47, 0.55), 0 6px 16px -8px rgba(31, 74, 61, 0.65),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  color: #f3e7c8; font-family: "Playfair Display", Georgia, serif; font-weight: 600;
-}
-.xmas-star { display: none; }
-[data-theme="christmas"] .brand { position: relative; }
-[data-theme="christmas"] .brand-mark { position: relative; overflow: visible; }
-[data-theme="christmas"] .xmas-star {
-  display: block; position: absolute; width: 13px; height: 13px;
-  top: -7px; right: -7px; pointer-events: none;
-  filter: drop-shadow(0 1px 1px rgba(31, 74, 61, 0.25));
-}
+/* Christmas keeps the Vega jewel mark; the attribution plaque turns pine-and-gold */
 [data-theme="christmas"] .vega-attrib {
-  background: #fffdf8; border-color: rgba(184, 145, 47, 0.35); color: #6b5a3a;
-  box-shadow: 0 1px 2px rgba(31, 74, 61, 0.05);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 46%) padding-box,
+    linear-gradient(135deg, #24584a 0%, #1b463a 55%, #123128 100%) padding-box,
+    linear-gradient(135deg, #fff6d6 0%, #d8b260 30%, #9c7630 52%, #f3d998 76%, #cda250 100%) border-box;
+  color: #e4d3a4;
+  box-shadow: 0 1px 1px rgba(10, 30, 24, 0.3), 0 6px 16px -8px rgba(20, 60, 48, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
-[data-theme="christmas"] .vega-attrib:hover { border-color: rgba(184, 145, 47, 0.65); background: #fff9ee; color: var(--text); }
-[data-theme="christmas"] .vega-attrib-text strong { color: var(--text); }
-[data-theme="christmas"] .vega-attrib-mark {
-  background: linear-gradient(150deg, #2c6353 0%, #1f4a3d 55%, #173a30 100%);
-  box-shadow: 0 0 0 1px rgba(184, 145, 47, 0.55);
+[data-theme="christmas"] .vega-attrib:hover {
+  color: #fff3d1;
+  box-shadow: 0 8px 22px -8px rgba(201, 150, 58, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
+[data-theme="christmas"] .vega-attrib-text { color: #e4d3a4; }
+[data-theme="christmas"] .vega-attrib .vega-gh { color: #e6d3a0; }
+[data-theme="christmas"] .sidebar-foot a.vega-side-link {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 50%) padding-box,
+    linear-gradient(135deg, #24584a 0%, #1b463a 55%, #123128 100%) padding-box,
+    linear-gradient(135deg, #fff6d6 0%, #d8b260 30%, #9c7630 52%, #f3d998 76%, #cda250 100%) border-box;
+  color: #f1e3ba;
+}
+[data-theme="christmas"] .sidebar-foot a.vega-side-link:hover { color: #fff6d6; }
 [data-theme="christmas"] .pub-foot .vega-foot-link { color: var(--accent); }
 
 /* nav: letterspaced small caps */
@@ -1328,7 +1386,7 @@ body.pub-menu-open .pub-menu-btn .ico-close { display: block; }
   color: var(--muted);
   box-shadow: 12px 0 34px -30px rgba(31, 74, 61, 0.45);
 }
-[data-theme="christmas"] .sidebar .brand { color: var(--text); font-family: "Playfair Display", Georgia, serif; font-weight: 600; }
+[data-theme="christmas"] .sidebar .brand { color: var(--text); font-family: var(--brand-serif); font-weight: 700; }
 [data-theme="christmas"] .sidebar-foot { border-top-color: rgba(184, 145, 47, 0.3); }
 [data-theme="christmas"] .xmas-card {
   display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center;
@@ -1383,7 +1441,7 @@ body.pub-menu-open .pub-menu-btn .ico-close { display: block; }
   border: 1px solid rgba(184, 145, 47, 0.35);
   box-shadow: inset 0 0 0 6px #ffffff, 0 40px 90px -46px rgba(31, 74, 61, 0.45);
 }
-[data-theme="christmas"] .login-card .brand { justify-content: center; font-family: "Playfair Display", Georgia, serif; font-size: 21px; padding-bottom: 14px; }
+[data-theme="christmas"] .login-card .brand { justify-content: center; font-family: var(--brand-serif); font-size: 21px; padding-bottom: 14px; }
 [data-theme="christmas"] .login-card .xmas-card { width: 100%; margin: 0 0 20px; }
 [data-theme="christmas"] .login-card .xmas-card .xmas-script { font-size: 34px; }
 [data-theme="christmas"] .login-card .btn { border-radius: 999px; }
@@ -1433,7 +1491,7 @@ body.pub-menu-open .pub-menu-btn .ico-close { display: block; }
   [data-theme="christmas"] .pub-head h2 { font-size: 23px; }
   [data-theme="christmas"] .pub-section { padding: 32px 0; }
   [data-theme="christmas"] .pub-top-in { height: 62px; }
-  [data-theme="christmas"] .pub-brand { font-size: 17px; }
+  [data-theme="christmas"] .pub-brand { font-size: 16px; }
   [data-theme="christmas"] .xmas-scene svg { height: 108px; }
   [data-theme="christmas"] .stats-row, [data-theme="christmas"] .pub-stats { gap: 12px; }
 }
@@ -1689,12 +1747,13 @@ body.pub-menu-open .pub-menu-btn .ico-close { display: block; }
   .pub-menu-btn { display: inline-grid; }
   .pub-top-in { height: 62px; gap: 8px; padding: 0; flex-wrap: nowrap; }
   [data-theme="christmas"] .pub-top-in { height: 64px; }
-  .pub-brand { gap: 7px; font-size: 15px; }
+  .pub-brand { gap: 7px; font-size: 17px; }
   .pub-brand .brand-mark { width: 30px; height: 30px; border-radius: 9px; }
   .pub-brand > span:last-child { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .vega-attrib { gap: 5px; padding: 4px 7px 4px 4px; font-size: 10.5px; }
-  .vega-attrib-mark { width: 16px; height: 16px; border-radius: 5px; }
-  .vega-attrib-mark svg { width: 12px; height: 12px; }
+  .vega-attrib { gap: 5px; padding: 3px 8px 3px 3px; }
+  .vega-attrib-mark { width: 18px; height: 18px; border-radius: 6px; }
+  .vega-attrib-text { font-size: 8px; letter-spacing: 0.08em; gap: 3px; }
+  .vega-attrib-text strong { font-size: 11px; letter-spacing: 0.1em; }
   .vega-attrib .vega-gh { display: none; }
   .pub-top-actions { gap: 6px; }
   .pub-top-actions .lang-pick { max-width: 96px; }
@@ -1799,25 +1858,33 @@ body.pub-menu-open .pub-menu-btn .ico-close { display: block; }
   .voucher-form { flex-direction: column; align-items: stretch; }
   .voucher-form .field { min-width: 0; }
   .pub-top-in { gap: 6px; }
-  .pub-brand { gap: 6px; font-size: 13.5px; }
+  .pub-brand { gap: 6px; font-size: 15px; }
   .pub-brand .brand-mark { width: 28px; height: 28px; border-radius: 8px; }
   .pub-brand > span:last-child { max-width: 82px; }
-  .vega-attrib { padding: 4px 6px 4px 4px; font-size: 9.8px; }
-  .vega-attrib-mark { width: 15px; height: 15px; }
-  .vega-attrib-mark svg { width: 11px; height: 11px; }
+  .vega-attrib { gap: 4px; padding: 3px 7px 3px 3px; }
+  .vega-attrib-mark { width: 16px; height: 16px; border-radius: 5px; }
+  .vega-attrib-text { font-size: 7.4px; letter-spacing: 0.06em; gap: 2px; }
+  .vega-attrib-text strong { font-size: 10px; letter-spacing: 0.08em; }
   .pub-top-actions { gap: 4px; }
   .app-topbar { padding: 0 10px; gap: 6px; }
-  .app-topbar .app-topbar-brand { gap: 6px; font-size: 13.5px; }
+  .app-topbar .app-topbar-brand { gap: 6px; font-size: 15px; }
   .app-topbar .app-topbar-brand .brand-mark { width: 27px; height: 27px; border-radius: 8px; }
   .app-topbar-title { font-size: 12px; }
   .pub-foot-bottom { flex-direction: column; align-items: flex-start; gap: 6px; }
 }
 @media (max-width: 380px) {
+  .pub-top .pub-wrap { padding: 0 12px; }
+  .pub-brand > span:last-child { max-width: 64px; }
+  .vega-attrib-text { letter-spacing: 0.03em; }
   .pub-top-actions .lang-select { max-width: 78px; }
   .pub-top-actions .lang-pick { max-width: 78px; }
   .pub-top-actions .lang-btn { max-width: 78px; padding: 6px 4px; gap: 3px; }
   .pub-top-actions .lang-flag { width: 13px; height: 10px; }
   .app-topbar-title { display: none; }
+}
+@media (max-width: 340px) {
+  .pub-brand > span:last-child { display: none; }
+  .app-topbar .app-topbar-brand > span:last-child { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

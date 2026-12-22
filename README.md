@@ -22,6 +22,14 @@ More in the gallery: [public site & auth](docs/SCREENSHOTS.md#public-site) ·
 [customer portal](docs/SCREENSHOTS.md#customer-portal) · [admin panel](docs/SCREENSHOTS.md#admin-panel) ·
 [mobile](docs/SCREENSHOTS.md#mobile-390844).
 
+## Brand
+
+![Vega brand sheet — logo, lockup, attribution plaque, palette and typography](docs/assets/brand-sheet.webp)
+
+Obsidian, amethyst and champagne gold: a jewel-tile faceted **V** with the Vega star, serif wordmark and
+gold-framed “Powered by Vega” plaque. Logo files, palette, typography and usage rules:
+[docs/BRAND.md](docs/BRAND.md).
+
 Stack: FastAPI, SQLAlchemy + SQLite, httpx, Jinja2 templates, vanilla JS. No CDN, no build step. Built and
 tested on CPython 3.13+.
 
@@ -342,7 +350,7 @@ app/routers/portal_pages.py /signin, /signup, OAuth/email auth and /dashboard pa
 app/templates/             Jinja2 templates
 app/static/                local CSS, flags and per-page JS
 tests/                     self-contained test suites (temp DB, mock OAuth/SMTP)
-docs/                      screenshot gallery, image licenses, banner asset
+docs/                      screenshot gallery, brand guide, image licenses, banner assets
 ```
 
 ## Testing
@@ -395,8 +403,9 @@ any theme. The app hardcodes the Vega identity (`VEGA_NAME`, `VEGA_REPO_URL` in 
 from the editable `site_name` so rebranding the landing page cannot remove it. `tests/test_branding.py`
 verifies this on every interface.
 
-Screenshots and banner images under `docs/` are licensed under the same Apache 2.0 terms with Vega attribution
-and brand-retention — see [docs/IMAGE-LICENSES.md](docs/IMAGE-LICENSES.md).
+Screenshots, banner, brand sheet and logo assets under `docs/` are licensed under the same Apache 2.0 terms
+with Vega attribution and brand-retention — see [docs/IMAGE-LICENSES.md](docs/IMAGE-LICENSES.md) and
+[docs/BRAND.md](docs/BRAND.md).
 
 Contributions are accepted under the same license and terms. Security reports: [SECURITY.md](SECURITY.md).
 Development and pull requests: [CONTRIBUTING.md](CONTRIBUTING.md).

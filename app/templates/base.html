@@ -16,11 +16,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0a20">
   <title>{% block title %}{{ site_name }}{% endblock %} · {{ site_name }}</title>
   <script nonce="{{ csp_nonce }}">
     try { var t = localStorage.getItem("gw_theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}
   </script>
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', path='img/vega-logo.svg') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', path='img/vega-touch-icon.png') }}">
   <link rel="stylesheet" href="{{ url_for('static', path='css/app.css') }}?v={{ v }}">
 </head>
 <body>
@@ -67,7 +69,7 @@
         <a href="/admin/settings" class="{{ 'active' if active == 'settings' }}"><svg class="ico"><use href="#i-gear"/></svg>{{ _('Settings') }}</a>
       </nav>
       <div class="sidebar-foot">
-        <a class="sub vega-side-link" href="{{ vega_repo_url }}" target="_blank" rel="noopener noreferrer">Powered by {{ vega_name }} · GitHub</a>
+        <a class="sub vega-side-link" href="{{ vega_repo_url }}" target="_blank" rel="noopener noreferrer"><img class="vega-side-logo" src="{{ url_for('static', path='img/vega-logo.svg') }}" alt="" width="32" height="32"><span>Powered by {{ vega_name }} · GitHub</span></a>
         <a class="sub" href="/">{{ _('← Public site') }}</a>
         <div class="who">{{ _('Signed in as') }} <strong>{{ user }}</strong></div>
         <div class="sidebar-tools">

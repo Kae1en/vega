@@ -101,6 +101,42 @@ try:
     check("fictional" in image_text.lower() and "Powered by Vega" in image_text, "image license covers demo data and attribution")
     check("docs/IMAGE-LICENSES.md" in readme and "docs/SCREENSHOTS.md" in readme, "README links the screenshot gallery and image license")
     check((ROOT / "docs" / "assets" / "banner.webp").is_file() and "docs/assets/banner.webp" in readme, "README shows the banner image")
+
+    brand_doc = ROOT / "docs" / "BRAND.md"
+    check(brand_doc.is_file(), "docs/BRAND.md exists")
+    brand_text = brand_doc.read_text(encoding="utf-8") if brand_doc.is_file() else ""
+    check(
+        "docs/BRAND.md" in readme and "docs/assets/brand-sheet.webp" in readme,
+        "README links the brand guide and brand sheet",
+    )
+    check(
+        (ROOT / "docs" / "assets" / "brand-sheet.webp").is_file()
+        and (ROOT / "docs" / "assets" / "vega-logo.svg").is_file(),
+        "brand sheet and docs logo assets exist",
+    )
+    check(
+        "vega-logo.svg" in brand_text and "vega-touch-icon.png" in brand_text and "Powered by Vega" in brand_text,
+        "brand guide covers logo, touch icon and plaque",
+    )
+    check(
+        "#070516" in brand_text and "#C9963A" in brand_text and "Playfair Display" in brand_text,
+        "brand guide documents palette and typography",
+    )
+    check(
+        "Apache License, Version 2.0" in brand_text and config.VEGA_REPO_URL in brand_text,
+        "brand guide names license and repository",
+    )
+    check(
+        "brand sheet" in image_text.lower() and "vega-logo.svg" in image_text and "touch icon" in image_text.lower(),
+        "image license covers logo and brand assets",
+    )
+    app_logo = (ROOT / "app" / "static" / "img" / "vega-logo.svg").read_text(encoding="utf-8")
+    docs_logo = ROOT / "docs" / "assets" / "vega-logo.svg"
+    check(
+        docs_logo.is_file() and app_logo == docs_logo.read_text(encoding="utf-8"),
+        "docs logo copy matches the app logo",
+    )
+    check((ROOT / "app" / "static" / "img" / "vega-touch-icon.png").is_file(), "Vega touch icon exists")
     gallery = (ROOT / "docs" / "SCREENSHOTS.md").read_text(encoding="utf-8") if (ROOT / "docs" / "SCREENSHOTS.md").is_file() else ""
     shots = re.findall(r"screenshots/([a-z0-9-]+\.webp)", gallery)
     check(len(shots) >= 40 and all((ROOT / "docs" / "screenshots" / s).is_file() for s in shots), "gallery screenshots exist")
@@ -115,6 +151,17 @@ try:
         src = (ROOT / "app" / "templates" / name).read_text(encoding="utf-8")
         check("_vega_mark.html" in src, f"{name} uses the Vega logo mark")
     css = (ROOT / "app" / "static" / "css" / "app.css").read_text(encoding="utf-8")
+    check("--brand-serif" in css and "Playfair Display" in css, "CSS defines the serif brand wordmark stack")
+    check("border-box" in css and ".vega-attrib" in css, "CSS draws the gold-framed attribution plaque")
+    mark_src = (ROOT / "app" / "templates" / "_vega_mark.html").read_text(encoding="utf-8")
+    attrib_src = (ROOT / "app" / "templates" / "_vega_attrib.html").read_text(encoding="utf-8")
+    check("vega-logo.svg" in mark_src and "vega-logo.svg" in attrib_src, "logo mark and plaque use the Vega logo SVG")
+    for name in ("public_base.html", "portal_base.html", "base.html", "portal_auth_base.html", "login.html"):
+        src = (ROOT / "app" / "templates" / name).read_text(encoding="utf-8")
+        check(
+            "vega-touch-icon.png" in src and 'name="theme-color"' in src,
+            f"{name} sets the touch icon and theme color",
+        )
     check(not re.search(r"\.vega-attrib\s*\{[^}]*display\s*:\s*none", css), "CSS does not hide the attribution pill")
     check(not re.search(r"\.vega-attrib\s*\{[^}]*visibility\s*:\s*hidden", css), "CSS does not make the attribution invisible")
     check(not re.search(r"\.vega-attrib\s*\{[^}]*opacity\s*:\s*0(?![.\d])", css), "CSS does not zero the attribution opacity")
@@ -124,6 +171,9 @@ try:
         r = client.get("/static/img/vega-logo.svg")
         check(r.status_code == 200 and "image/svg+xml" in r.headers.get("content-type", ""), "Vega logo SVG is served locally")
         check("<svg" in r.text and "#5b5bf0" in r.text, "Vega logo SVG has the brand mark")
+        check("vg-gold" in r.text and "vg-star" in r.text, "Vega logo SVG has the gold bezel and Vega star")
+        r = client.get("/static/img/vega-touch-icon.png")
+        check(r.status_code == 200 and "image/png" in r.headers.get("content-type", ""), "Vega touch icon is served locally")
 
         print("== public and auth pages")
         for path in ("/", "/models", "/chat", "/docs", "/signin", "/signup", "/login"):
@@ -132,6 +182,7 @@ try:
             check(has_attribution(r.text), f"{path} shows Powered by Vega with the repo link")
             check(has_logo(r.text), f"{path} shows the Vega logo mark")
             check("img/vega-logo.svg" in r.text, f"{path} uses the Vega favicon")
+            check("img/vega-touch-icon.png" in r.text, f"{path} links the Vega touch icon")
             if path.startswith("/login") or path.startswith("/signin") or path.startswith("/signup"):
                 tools = re.search(r'<div class="auth-tools">(.*?)</div>', r.text, re.S)
                 check(bool(tools) and has_attribution(tools.group(1)), f"{path} keeps attribution in the top auth bar")

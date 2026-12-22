@@ -3,11 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0a20">
   <title>{{ _('Sign in · {site}', site=site_name) }}</title>
   <script nonce="{{ csp_nonce }}">
     try { var t = localStorage.getItem("gw_theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}
   </script>
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', path='img/vega-logo.svg') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', path='img/vega-touch-icon.png') }}">
   <link rel="stylesheet" href="{{ url_for('static', path='css/app.css') }}?v={{ v }}">
 </head>
 <body class="auth-page">
