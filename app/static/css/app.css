@@ -2600,9 +2600,24 @@ html:not([data-theme="christmas"]) .login-card::before {
 .pub-foot-end a:hover { color: var(--text); }
 .pub-foot-end .vega-attrib, .pub-foot-end .vega-gh-link { font-size: 11.5px; }
 
+/* --- ambient particle field (public + auth) --- */
+.particle-field {
+  position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%;
+  pointer-events: none; opacity: 0.9;
+}
+body.pub > .pub-wrap,
+body.pub > main,
+body.pub > footer { position: relative; z-index: 1; }
+body.auth-page > .login-wrap,
+body.auth-page > .auth-foot { position: relative; z-index: 1; }
+[data-theme="christmas"] .particle-field { opacity: 0.78; }
+
 /* --- responsive --- */
 @media (max-width: 920px) {
   .pub-brand .brand-mark { width: 30px; height: 30px; border-radius: 9px; }
+}
+@media (max-width: 640px) {
+  .particle-field { opacity: 0.72; }
 }
 @media (max-width: 860px) {
   .app-foot { padding: 0 16px 18px; margin-top: -22px; }

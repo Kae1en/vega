@@ -26,9 +26,9 @@ More in the gallery: [public site & auth](docs/SCREENSHOTS.md#public-site) ·
 
 ![Vega brand sheet — logo, lockup, bottom attribution, palette and typography](docs/assets/brand-sheet.webp)
 
-Obsidian black with glowing white eyes: a black raccoon head silhouette in a pure black aura on a black
-tile, serif wordmark, minimal cybercore surfaces and a quiet bottom “Powered by Vega” attribution with an
-icon-only repository link. Logo files, palette, typography and usage rules: [docs/BRAND.md](docs/BRAND.md) ·
+Obsidian black with glowing white eyes: a faceted geometric black raccoon head in a pure black aura on a
+black tile, serif wordmark, minimal cybercore surfaces, drifting ambient particles and a quiet bottom
+“Powered by Vega” attribution with an icon-only repository link. Logo files, palette, typography and usage rules: [docs/BRAND.md](docs/BRAND.md) ·
 Third-party font and icon licenses: [docs/THIRD-PARTY.md](docs/THIRD-PARTY.md).
 
 Stack: FastAPI, SQLAlchemy + SQLite, httpx, Jinja2 templates, vanilla JS. No CDN, no build step. Built and

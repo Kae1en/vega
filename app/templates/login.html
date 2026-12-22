@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="{{ url_for('static', path='css/app.css') }}?v={{ v }}">
 </head>
 <body class="auth-page">
+  <canvas class="particle-field" id="particle-field" aria-hidden="true"></canvas>
   {% include "_icons.html" %}
   <a class="auth-home" href="/" title="{{ _('Back to public site') }}" aria-label="{{ _('Back to public site') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-left"/></svg></a>
   <div class="auth-tools">
@@ -41,5 +42,6 @@
   <div id="toasts" aria-live="polite"></div>
   <script src="/i18n.js?lang={{ lang }}&amp;v={{ v }}"></script>
   <script src="{{ url_for('static', path='js/common.js') }}?v={{ v }}"></script>
+  <script src="{{ url_for('static', path='js/particles.js') }}?v={{ v }}"></script>
 </body>
 </html>

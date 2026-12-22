@@ -2,9 +2,9 @@
 
 ![Vega brand sheet — logo, lockup, bottom attribution, palette and typography](assets/brand-sheet.webp)
 
-Vega's identity is **obsidian black with glowing white eyes**: a minimal **black raccoon** head silhouette
-surrounded by a pure black aura, only the bright white eyes and faint charcoal mask markings visible on a
-full-bleed black rounded-square tile, paired with a serif wordmark. The mark stays identical across light,
+Vega's identity is **obsidian black with glowing white eyes**: a sleek, faceted **black raccoon** head
+built from sharp geometric planes inside a pure black aura — only the bright white eyes and subtle charcoal
+mask markings catch the light on a full-bleed black rounded-square tile, paired with a serif wordmark. The mark stays identical across light,
 dark and Christmas themes, while the surrounding interface uses a minimalistic cybercore language: thin
 grids, soft aurora light, glass surfaces, monospace labels and quiet microanimations.
 
@@ -12,7 +12,7 @@ grids, soft aurora light, glass surfaces, monospace labels and quiet microanimat
 
 | File | Use |
 |---|---|
-| [`app/static/img/vega-logo.png`](../app/static/img/vega-logo.png) | Primary logo mark, 256×256 PNG. Black raccoon head silhouette in a pure black aura, with white eyes and subtle charcoal mask markings on a full-bleed black rounded-square tile. No letters, no text, no wings. |
+| [`app/static/img/vega-logo.png`](../app/static/img/vega-logo.png) | Primary logo mark, 256×256 PNG. Geometric faceted black raccoon head in a pure black aura, with glowing white eyes and subtle charcoal mask facets on a full-bleed black rounded-square tile. No letters, no text, no wings. |
 | [`app/static/img/vega-favicon.png`](../app/static/img/vega-favicon.png) | 64×64 browser favicon PNG. |
 | [`app/static/img/vega-touch-icon.png`](../app/static/img/vega-touch-icon.png) | 180×180 Apple touch icon on obsidian `#070516`. |
 | [`docs/assets/vega-logo.png`](assets/vega-logo.png) | 512×512 copy of the primary logo for docs, banner and README use. |
