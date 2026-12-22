@@ -1,0 +1,89 @@
+{% extends "portal_base.html" %}
+{% block title %}{{ _('Playground') }}{% endblock %}
+{% block content %}
+<div class="page-head pg-page-head">
+  <div>
+    <h1>{{ _('Playground') }}</h1>
+    <p>{{ _('Chat through the real routing path with your account balance. Each request is billed to your balance exactly like API traffic.') }}</p>
+  </div>
+  <div class="actions">
+    <span class="badge accent pg-balance">{{ _('Balance') }} <strong id="p-balance">{{ portal_user.balance_text }}</strong></span>
+    <a class="btn" href="/dashboard/billing">{{ _('Add credit') }}</a>
+    <button class="btn" id="clear" type="button">{{ _('New chat') }}</button>
+  </div>
+</div>
+
+<div class="pg-app" id="playground-app">
+  <section class="card chat">
+    <header class="chat-head">
+      <div class="chat-head-main">
+        <div class="chat-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chat"/></svg></div>
+        <div class="mpick" id="pg-model-pick">
+          <button class="mpick-btn" id="pg-model-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span class="mpick-text">
+              <span class="mpick-label" id="pg-model-name">{{ _('Loading…') }}</span>
+              <span class="mpick-sub" id="pg-model-sub">{{ _('Model') }}</span>
+            </span>
+            <span class="mpick-badges" id="pg-model-badges"></span>
+            <svg class="mpick-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="mpick-menu" id="pg-model-menu" hidden>
+            <div class="mpick-search-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input class="mpick-search" id="pg-model-search" type="search" placeholder="{{ _('Search models') }}" autocomplete="off">
+            </div>
+            <div class="mpick-list" id="pg-model-list" role="listbox" aria-label="{{ _('Models') }}"></div>
+            <div class="mpick-empty" id="pg-model-empty" hidden>{{ _('No models match your search.') }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="chat-head-controls">
+        <div class="chat-pick">
+          <label class="chat-pick-label" for="p-serving">{{ _('Serving API') }}</label>
+          <select class="select" id="p-serving"><option value="">{{ _('Auto — smart failover') }}</option></select>
+        </div>
+        <button class="btn icon-btn chat-settings-btn" id="pg-settings-toggle" type="button" aria-expanded="false" aria-controls="pg-settings" title="{{ _('Parameters') }}" aria-label="{{ _('Parameters') }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="chat-settings" id="pg-settings" hidden>
+      <div class="chat-settings-grid">
+        <div class="field chat-set-system">
+          <label for="p-system">{{ _('System prompt') }}</label>
+          <textarea class="textarea" id="p-system" placeholder="{{ _('optional') }}"></textarea>
+        </div>
+        <div class="field chat-set-model">
+          <label for="p-model">{{ _('Model') }}</label>
+          <select class="select" id="p-model"><option value="">{{ _('Loading…') }}</option></select>
+          <input class="input mono" id="p-model-custom" placeholder="{{ _('or type a model name') }}" style="margin-top:6px">
+        </div>
+        <div class="field"><label for="p-temp">{{ _('Temperature') }}</label><input class="input" id="p-temp" type="number" min="0" max="2" step="0.1" placeholder="{{ _('default') }}"></div>
+        <div class="field"><label for="p-max">{{ _('Max tokens') }}</label><input class="input" id="p-max" type="number" min="1" step="1" placeholder="{{ _('default') }}"></div>
+        <div class="chat-set-stream inline"><label class="switch"><input type="checkbox" id="p-stream" checked><span class="track"></span></label><span>{{ _('Stream response') }}</span></div>
+      </div>
+    </div>
+
+    <div class="chat-log" id="log">
+      {% include "_playground_empty.html" %}
+    </div>
+
+    <form class="chat-input" id="form">
+      <div class="composer">
+        <textarea class="textarea" id="p-input" rows="1" placeholder="{{ _('Message…') }}"></textarea>
+        <button class="btn primary composer-send" type="submit" id="send" title="{{ _('Send') }}" aria-label="{{ _('Send') }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </button>
+        <button class="btn danger composer-stop" type="button" id="stop" hidden title="{{ _('Stop') }}" aria-label="{{ _('Stop') }}">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>
+        </button>
+      </div>
+      <div class="composer-foot">
+        <span>{{ _('Enter to send · Shift+Enter for a new line') }}</span>
+        <span class="composer-route" id="pg-route-hint"></span>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

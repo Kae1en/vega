@@ -1,0 +1,26 @@
+<header class="app-topbar">
+  <button class="app-menu-btn" type="button" data-nav-toggle aria-controls="app-sidebar" aria-expanded="false" aria-label="{{ _('Open menu') }}" data-label-open="{{ _('Open menu') }}" data-label-close="{{ _('Close menu') }}">
+    <svg class="ico-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    <svg class="ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <a class="brand app-topbar-brand" href="/" title="{{ _('Back to public site') }}">{% include "_vega_mark.html" %}<span>{{ site_name }}</span></a>
+  <span class="app-topbar-title">{{ topbar_title }}</span>
+  {% include "_vega_attrib.html" %}
+  <div class="app-topbar-lang">
+    {% if topbar_scope == "admin" %}
+    <form class="lang-switch topbar-lang" method="post" action="/admin/language">
+      <input type="hidden" name="next" value="{{ request.url.path }}">
+      <span class="lang-pick lang-pick-flag" data-lang="{{ lang }}">
+        <span class="lang-flag" data-flag="{{ lang }}" aria-hidden="true"></span>
+        <select class="select lang-select" name="lang" aria-label="{{ _('Admin panel language') }}">
+          {% for l in languages %}<option value="{{ l.code }}"{% if l.code == lang %} selected{% endif %} data-name="{{ l.name }}">{{ l.short }}</option>{% endfor %}
+        </select>
+      </span>
+      <noscript><button class="btn sm" type="submit">{{ _("Go") }}</button></noscript>
+    </form>
+    {% else %}
+    {% include "_lang_switch.html" %}
+    {% endif %}
+  </div>
+</header>
+<div class="app-scrim" data-nav-close hidden></div>

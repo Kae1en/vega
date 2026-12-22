@@ -1,0 +1,59 @@
+{% extends "portal_base.html" %}
+{% block title %}{{ _('API keys') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ _('API keys') }}</h1>
+    <p>{{ _('Keys are scoped to your account: traffic is billed to your balance, and each key can carry its own USD quota, rate limit, expiry and model allow-list.') }}</p>
+  </div>
+  <div class="actions"><button class="btn primary" id="add" type="button">{{ _('+ Create key') }}</button></div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>{{ _('Key') }}</th><th>{{ _('Status') }}</th><th style="min-width:180px">{{ _('Usage') }}</th><th>{{ _('Limits') }}</th><th>{{ _('Last used') }}</th><th></th></tr></thead>
+      <tbody id="rows"><tr><td colspan="6" class="empty">{{ _('Loading…') }}</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card card-pad" style="margin-top:16px">
+  <h2 style="font-size:15px;margin-bottom:8px">{{ _('Use your key') }}</h2>
+  <p class="sub" style="margin-top:0">{{ _('Point any OpenAI-compatible client at this gateway. Replace {model} with a model from the catalog.', model='<code>your-model</code>')|safe }}</p>
+  <pre class="code" id="usage-snippet"></pre>
+</div>
+
+<dialog class="modal" id="token-modal">
+  <form id="token-form" autocomplete="off">
+    <div class="modal-head"><h2 id="modal-title">{{ _('Create key') }}</h2><button class="x" type="button" data-close="token-modal" aria-label="{{ _('Close') }}">&times;</button></div>
+    <div class="modal-body">
+      <div class="field"><label for="f-name">{{ _('Name') }}</label><input class="input" id="f-name" required maxlength="100" placeholder="{{ _('e.g. my-app-prod') }}"></div>
+      <div class="row">
+        <div class="field"><label for="f-quota">{{ _('Quota (USD)') }}</label><input class="input" id="f-quota" type="number" min="0" step="0.01" value="0"><span class="help">{{ _('0 = unlimited (still limited by your balance).') }}</span></div>
+        <div class="field"><label for="f-rpm">{{ _('Requests / minute') }}</label><input class="input" id="f-rpm" type="number" min="0" step="1" value="0"><span class="help">{{ _('0 = unlimited.') }}</span></div>
+      </div>
+      <div class="field"><label for="f-exp">{{ _('Expires') }}</label><input class="input" id="f-exp" type="date"><span class="help">{{ _('Leave empty for no expiry. The key stops working at the end of that day (UTC).') }}</span></div>
+      <div class="field">
+        <label for="f-models">{{ _('Allowed models') }}</label>
+        <textarea class="textarea" id="f-models" placeholder="{{ _('leave empty to allow every model&#10;gpt-4o-mini&#10;claude-*') }}"></textarea>
+        <span class="help">{{ _('One per line. Wildcards allowed.') }}</span>
+      </div>
+      <div class="inline"><label class="switch"><input type="checkbox" id="f-enabled" checked><span class="track"></span></label><span>{{ _('Enabled') }}</span></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" type="button" data-close="token-modal">{{ _('Cancel') }}</button>
+      <button class="btn primary" type="submit" id="save">{{ _('Save') }}</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="modal" id="key-modal">
+  <div class="modal-head"><h2>{{ _('Your new key') }}</h2><button class="x" type="button" data-close="key-modal" aria-label="{{ _('Close') }}">&times;</button></div>
+  <div class="modal-body">
+    <div class="alert" style="background:var(--warn-soft);color:var(--warn)">{{ _('Copy it now. Only a hash is stored, so it cannot be shown again.') }}</div>
+    <div class="copyable"><pre class="code mono" id="new-key"></pre><button class="btn" type="button" id="copy-key">{{ _('Copy') }}</button></div>
+  </div>
+  <div class="modal-foot"><button class="btn primary" type="button" data-close="key-modal">{{ _('Done') }}</button></div>
+</dialog>
+{% endblock %}

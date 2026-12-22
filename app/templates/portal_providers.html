@@ -1,0 +1,18 @@
+{% extends "portal_base.html" %}
+{% block title %}{{ _('Providers') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ _('Providers') }}</h1>
+    <p>{{ _("The upstream providers serving models through {site}. Availability and latency cover the last 24 hours; prices show the lowest rate among each provider's models.", site=site_name) }}</p>
+  </div>
+  <div class="actions">
+    <button class="btn" id="pr-refresh" type="button">{{ _('Refresh') }}</button>
+    <a class="btn primary" href="/dashboard/models">{{ _('Browse models') }}</a>
+  </div>
+</div>
+
+<div class="grid cols-3" id="pr-grid">
+  <div class="card card-pad" style="grid-column:1/-1"><div class="empty">{{ _('Loading providers…') }}</div></div>
+</div>
+{% endblock %}

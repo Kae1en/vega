@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Users') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ _('Users') }}</h1>
+    <p>{{ _('Customer accounts created in the self-service portal. Inspect balances and API keys, adjust wallets, suspend or reactivate accounts, reset passwords, or delete users.') }}</p>
+  </div>
+  <div class="actions"><button class="btn" id="refresh" type="button">{{ _('Refresh') }}</button></div>
+</div>
+
+<div class="grid cols-4" style="margin-bottom:16px">
+  <div class="card stat"><div class="label">{{ _('Users') }}</div><div class="value" id="u-total">—</div><div class="hint" id="u-total-h">{{ _('Portal accounts') }}</div></div>
+  <div class="card stat"><div class="label">{{ _('Active') }}</div><div class="value" id="u-active">—</div><div class="hint" id="u-active-h">{{ _('Can sign in and call models') }}</div></div>
+  <div class="card stat"><div class="label">{{ _('Suspended') }}</div><div class="value" id="u-suspended">—</div><div class="hint">{{ _('Blocked from the portal and relay') }}</div></div>
+  <div class="card stat"><div class="label">{{ _('Wallet balance') }}</div><div class="value" id="u-balance">—</div><div class="hint">{{ _('Prepaid balance across all users') }}</div></div>
+</div>
+
+<div class="card card-pad" style="margin-bottom:16px">
+  <div class="row tight" style="flex-wrap:wrap">
+    <input class="input" id="q" placeholder="{{ _('Search name, username or email') }}" style="min-width:220px;flex:1">
+    <select class="select" id="q-status" style="max-width:170px">
+      <option value="all">{{ _('All statuses') }}</option>
+      <option value="active">{{ _('Active') }}</option>
+      <option value="suspended">{{ _('Suspended') }}</option>
+    </select>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ _('Customer') }}</th>
+          <th>{{ _('Status') }}</th>
+          <th class="num">{{ _('Balance') }}</th>
+          <th class="num">{{ _('Keys') }}</th>
+          <th class="num">{{ _('Requests') }}</th>
+          <th class="num">{{ _('Spend') }}</th>
+          <th>{{ _('Referral') }}</th>
+          <th>{{ _('Joined') }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="rows"><tr><td colspan="9" class="empty">{{ _('Loading…') }}</td></tr></tbody>
+    </table>
+  </div>
+  <div class="pager">
+    <span id="count-label"></span>
+    <span class="sub">{{ _('Click a row to manage this user') }}</span>
+  </div>
+</div>
+
+<dialog class="modal wide" id="user-modal">
+  <div class="modal-head">
+    <h2 id="um-title">{{ _('Customer') }}</h2>
+    <button class="x" type="button" data-close="user-modal" aria-label="{{ _('Close') }}">&times;</button>
+  </div>
+  <div class="modal-body">
+    <div class="um-head">
+      <div class="um-who">
+        <span class="um-avatar" id="um-avatar" aria-hidden="true">—</span>
+        <div class="um-who-text">
+          <h3 id="um-name">—</h3>
+          <div class="sub" id="um-handle">—</div>
+          <div class="sub" id="um-meta" style="margin-top:4px">—</div>
+          <p class="um-bio" id="um-bio" hidden></p>
+        </div>
+      </div>
+      <div class="um-balance">
+        <div class="label">{{ _('Wallet balance') }}</div>
+        <strong id="um-balance">—</strong>
+        <div id="um-status" style="margin-top:6px"></div>
+      </div>
+    </div>
+
+    <div class="um-cols">
+      <div class="um-box">
+        <h5>{{ _('Adjust balance') }}</h5>
+        <form id="um-wallet-form" autocomplete="off">
+          <div class="field">
+            <label for="um-amount">{{ _('Amount (USD, negative debits)') }}</label>
+            <input class="input" id="um-amount" type="number" step="0.01" placeholder="{{ _('e.g. 10 or -5') }}" required>
+          </div>
+          <div class="field">
+            <label for="um-note">{{ _('Note') }}</label>
+            <input class="input" id="um-note" maxlength="200" placeholder="{{ _('Reason shown on customer ledger') }}">
+          </div>
+          <button class="btn primary" type="submit" id="um-wallet-save">{{ _('Apply adjustment') }}</button>
+        </form>
+      </div>
+
+      <div class="um-box">
+        <h5>{{ _('Account controls') }}</h5>
+        <div class="sub" style="font-size:12.5px;margin-bottom:10px">{{ _('Suspending blocks sign-in, API keys and Playground until reactivated.') }}</div>
+        <div class="um-actions">
+          <button class="btn" id="um-toggle-status" type="button">{{ _('Suspend account') }}</button>
+          <button class="btn danger" id="um-delete" type="button">{{ _('Delete user') }}</button>
+        </div>
+        <form id="um-password-form" autocomplete="off" style="margin-top:14px">
+          <div class="field">
+            <label for="um-new-password">{{ _('Reset password') }}</label>
+            <input class="input" id="um-new-password" type="password" minlength="8" maxlength="200" placeholder="{{ _('New password (min 8 chars)') }}" required>
+          </div>
+          <button class="btn" type="submit">{{ _('Set password') }}</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="um-section" style="margin-top:20px">
+      <h4>{{ _('API keys') }}</h4>
+      <div class="um-table-wrap">
+        <table class="table">
+          <thead><tr><th>{{ _('Name') }}</th><th>{{ _('Key') }}</th><th>{{ _('Status') }}</th><th class="num">{{ _('Used / quota') }}</th><th class="num">{{ _('Requests') }}</th><th>{{ _('Last used') }}</th></tr></thead>
+          <tbody id="um-keys"><tr><td colspan="6" class="empty">{{ _('Loading…') }}</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="um-section" style="margin-top:20px">
+      <h4>{{ _('Wallet ledger') }} <span class="sub" style="text-transform:none;letter-spacing:0;font-weight:400">{{ _('· latest 25') }}</span></h4>
+      <div class="um-table-wrap">
+        <table class="table">
+          <thead><tr><th>{{ _('When') }}</th><th>{{ _('Kind') }}</th><th>{{ _('Description') }}</th><th class="num">{{ _('Amount') }}</th><th class="num">{{ _('Balance after') }}</th></tr></thead>
+          <tbody id="um-txns"><tr><td colspan="5" class="empty">{{ _('Loading…') }}</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="um-section" style="margin-top:20px">
+      <h4>{{ _('Recent requests') }} <span class="sub" style="text-transform:none;letter-spacing:0;font-weight:400">{{ _('· latest 15') }}</span></h4>
+      <div class="um-table-wrap">
+        <table class="table">
+          <thead><tr><th>{{ _('When') }}</th><th>{{ _('Model') }}</th><th>{{ _('Status') }}</th><th class="num">{{ _('Tokens') }}</th><th class="num">{{ _('Cost') }}</th><th class="num">{{ _('Latency') }}</th></tr></thead>
+          <tbody id="um-reqs"><tr><td colspan="6" class="empty">{{ _('Loading…') }}</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn" type="button" data-close="user-modal">{{ _('Close') }}</button>
+  </div>
+</dialog>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='js/users.js') }}?v={{ v }}"></script>{% endblock %}

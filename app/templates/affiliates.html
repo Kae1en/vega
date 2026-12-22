@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Affiliates') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ _('Affiliates') }}</h1>
+    <p>{{ _('Customer referral performance. Referrers earn a share of the usage spend of accounts they invited; the rate is set in Settings.') }}</p>
+  </div>
+  <div class="actions"><a class="btn primary" href="/admin/settings">{{ _('Affiliate settings') }}</a></div>
+</div>
+
+<div class="grid cols-4" style="margin-bottom:16px">
+  <div class="card stat"><div class="label">{{ _('Status') }}</div><div class="value" id="af-status">—</div><div class="hint" id="af-rate">—</div></div>
+  <div class="card stat"><div class="label">{{ _('Affiliates') }}</div><div class="value" id="af-referrers">—</div><div class="hint">{{ _('Customers with at least one referral') }}</div></div>
+  <div class="card stat"><div class="label">{{ _('Referred users') }}</div><div class="value" id="af-referrals">—</div><div class="hint">{{ _('Accounts attributed to a referrer') }}</div></div>
+  <div class="card stat"><div class="label">{{ _('Commission paid') }}</div><div class="value" id="af-earned">—</div><div class="hint">{{ _('All-time affiliate credits') }}</div></div>
+</div>
+
+<div class="grid split">
+  <div class="card">
+    <div class="card-head"><h2>{{ _('Top affiliates') }}</h2><span class="sub">{{ _('by commission earned') }}</span></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>{{ _('Customer') }}</th><th>{{ _('Referral code') }}</th><th class="num">{{ _('Referrals') }}</th><th class="num">{{ _('Active') }}</th><th class="num">{{ _('Earned') }}</th></tr></thead>
+        <tbody id="af-rows"><tr><td colspan="5" class="empty">{{ _('Loading…') }}</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>{{ _('Recent commissions') }}</h2><span class="sub">{{ _('latest 25') }}</span></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>{{ _('When') }}</th><th>{{ _('Referrer') }}</th><th>{{ _('Source') }}</th><th class="num">{{ _('Amount') }}</th></tr></thead>
+        <tbody id="af-recent"><tr><td colspan="4" class="empty">{{ _('Loading…') }}</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='js/affiliates.js') }}?v={{ v }}"></script>{% endblock %}

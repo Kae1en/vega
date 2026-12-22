@@ -1,0 +1,23 @@
+Vega
+Copyright (c) 2026 Vega contributors
+Project repository: https://github.com/Kae1en/vega
+
+This product includes software developed by the Vega project
+(https://github.com/Kae1en/vega).
+
+Vega is licensed under the Apache License, Version 2.0, subject to the
+Vega Additional Attribution and Brand-Retention Terms in LICENSE.
+
+Required attribution (summary — see LICENSE and ATTRIBUTION.md):
+- Keep LICENSE, NOTICE, ATTRIBUTION.md and all source copyright/license notices
+  in every copy, modified version and derivative work.
+- Every page of every public, customer, authentication and administrative
+  interface must show, in a clearly visible top header:
+    * the Vega logo/mark next to the product or site name; and
+    * "Powered by Vega" linked to https://github.com/Kae1en/vega.
+- The public site footer (or equivalent attribution area) must also include a
+  visible link to https://github.com/Kae1en/vega.
+- You may modify, reimplement and rebrand the landing page/product name, but
+  you may not remove, hide, obscure, cover, disable, truncate or omit the Vega
+  logo, "Powered by Vega" attribution or repository link on any page or
+  screen size.

@@ -1,0 +1,46 @@
+{% extends "portal_auth_base.html" %}
+{% block title %}{{ _('Create your account') }}{% endblock %}
+{% block content %}
+{% set auth_mode = "signup" %}
+<form class="card login-card auth-card" method="post" action="/signup" autocomplete="on">
+  <div class="brand"><a class="brand-link" href="/">{% include "_vega_mark.html" %}<span>{{ site_name }}</span></a></div>
+  <div class="xmas-card" aria-hidden="true"><span class="xmas-script">{{ _('Merry Christmas') }}</span><span class="xmas-card-sub">{{ _('Happy Holidays') }}</span></div>
+  <h1 class="auth-title">{{ _('Create your account') }}</h1>
+  <p class="sub auth-sub">{{ _('One account for API keys, a live playground, usage insights and billing.') }}</p>
+  {% if not allow_signups %}<div class="alert err">{{ _('New sign-ups are temporarily paused by the administrator.') }}</div>{% endif %}
+  {% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+  {% if auth_error %}<div class="alert err">{{ auth_error }}</div>{% endif %}
+  {% if referrer_name %}<div class="alert info">{{ _('You were invited by {name}.', name='<strong>' ~ (referrer_name|e) ~ '</strong>')|safe }}</div>{% endif %}
+  <input type="hidden" name="ref" value="{{ ref }}">
+  <input type="hidden" name="next" value="{{ next }}">
+  {% if signup_bonus > 0 and allow_signups %}<div class="alert info">{{ _('New accounts start with a ${amount} welcome credit.', amount="%.2f"|format(signup_bonus)) }}</div>{% endif %}
+  {% include "_auth_methods.html" %}
+  {% if providers.github or providers.google or email_enabled %}<div class="auth-or"><span>{{ _('or sign up with password') }}</span></div>{% endif %}
+  <div class="field">
+    <label for="username">{{ _('Username') }}</label>
+    <input class="input" id="username" name="username" value="{{ form.username or '' }}" autocomplete="username" minlength="3" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9._-]{2,31}" required autofocus>
+    <span class="help">{{ _('3–32 characters: letters, numbers, dots, dashes or underscores.') }}</span>
+  </div>
+  <div class="field">
+    <label for="email">{{ _('Email') }}</label>
+    <input class="input" id="email" name="email" type="email" value="{{ form.email or '' }}" autocomplete="email" maxlength="255" required>
+  </div>
+  <div class="field">
+    <label for="name">{{ _('Display name') }} <span class="sub">{{ _('(optional)') }}</span></label>
+    <input class="input" id="name" name="name" value="{{ form.name or '' }}" autocomplete="name" maxlength="80" placeholder="{{ _('How should we address you?') }}">
+  </div>
+  <div class="row auth-row">
+    <div class="field">
+      <label for="password">{{ _('Password') }}</label>
+      <input class="input" id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="200" required>
+    </div>
+    <div class="field">
+      <label for="confirm">{{ _('Confirm password') }}</label>
+      <input class="input" id="confirm" name="confirm" type="password" autocomplete="new-password" minlength="8" maxlength="200" required>
+    </div>
+  </div>
+  <button class="btn primary lg" type="submit" style="width:100%" {% if not allow_signups %}disabled{% endif %}>{{ _('Create account') }}</button>
+  <p class="sub auth-alt">{{ _('Already have an account?') }} <a href="/signin">{{ _('Sign in') }}</a></p>
+  <p class="sub auth-back"><a href="/">{{ _('← Back to {site}', site=site_name) }}</a></p>
+</form>
+{% endblock %}

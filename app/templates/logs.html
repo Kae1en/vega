@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Logs') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ _('Request logs') }}</h1>
+    <p>{{ _('Metadata only: who, which model and channel, tokens, cost, latency. Prompts and completions are not stored; a failed request keeps the first part of the upstream\'s error message.') }}</p>
+  </div>
+  <div class="actions">
+    <button class="btn" id="refresh" type="button">{{ _('Refresh') }}</button>
+    <button class="btn danger" id="purge" type="button">{{ _('Clear logs…') }}</button>
+  </div>
+</div>
+
+<div class="card card-pad" style="margin-bottom:16px">
+  <div class="row tight" style="flex-wrap:wrap">
+    <input class="input" id="q-model" placeholder="{{ _('Model') }}" style="min-width:140px">
+    <input class="input" id="q-token" placeholder="{{ _('Key name') }}" style="min-width:140px">
+    <input class="input" id="q-channel" placeholder="{{ _('Channel') }}" style="min-width:140px">
+    <input class="input" id="q-text" placeholder="{{ _('Error / IP contains') }}" style="min-width:160px">
+    <select class="select" id="q-status" style="max-width:150px">
+      <option value="">{{ _('Any status') }}</option>
+      <option value="ok">{{ _('Success') }}</option>
+      <option value="error">{{ _('Errors') }}</option>
+    </select>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>{{ _('Time') }}</th><th>{{ _('Key') }}</th><th>{{ _('Model') }}</th><th>{{ _('Channel') }}</th><th>{{ _('Status') }}</th><th class="num">{{ _('Tokens in / out') }}</th><th class="num">{{ _('Cost') }}</th><th class="num">{{ _('Latency') }}</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="8" class="empty">{{ _('Loading…') }}</td></tr></tbody>
+    </table>
+  </div>
+  <div class="pager">
+    <span id="range-label"></span>
+    <div class="actions">
+      <button class="btn sm" id="prev" type="button">{{ _('← Newer') }}</button>
+      <span id="page-label"></span>
+      <button class="btn sm" id="next" type="button">{{ _('Older →') }}</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='js/logs.js') }}?v={{ v }}"></script>{% endblock %}

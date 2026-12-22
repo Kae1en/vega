@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Channels') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ _('Channels') }}</h1>
+    <p>{{ _('Upstream providers. Higher priority is tried first; equal priorities share load by weight and fail over to each other.') }}</p>
+  </div>
+  <div class="actions">
+    <button class="btn primary" id="add" type="button">{{ _('+ Add channel') }}</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>{{ _('Channel') }}</th><th>{{ _('Status') }}</th><th>{{ _('Models') }}</th><th class="num">{{ _('Pri / Wt') }}</th><th class="num">{{ _('Requests') }}</th><th>{{ _('Last test') }}</th><th></th></tr>
+      </thead>
+      <tbody id="rows"><tr><td colspan="7" class="empty">{{ _('Loading…') }}</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<dialog class="modal" id="channel-modal">
+  <form id="channel-form" autocomplete="off">
+    <div class="modal-head"><h2 id="modal-title">{{ _('Add channel') }}</h2><button class="x" type="button" data-close="channel-modal" aria-label="{{ _('Close') }}">&times;</button></div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="f-provider">{{ _('Template') }}</label>
+        <select class="select" id="f-provider">
+          {% for p in presets %}<option value="{{ p.id }}" data-url="{{ p.base_url }}" data-name="{{ p.name }}">{{ p.name }}</option>{% endfor %}
+        </select>
+        <span class="help">{{ _('Picks the provider\'s OpenAI-compatible base URL. You can still edit it below.') }}</span>
+      </div>
+      <div class="row">
+        <div class="field"><label for="f-name">{{ _('Name') }}</label><input class="input" id="f-name" required maxlength="100"></div>
+        <div class="field"><label for="f-url">{{ _('Base URL') }}</label><input class="input mono" id="f-url" required placeholder="{{ _('https://api.example.com/v1') }}"></div>
+      </div>
+      <div class="field">
+        <label for="f-key">{{ _('API key') }}</label>
+        <input class="input mono" id="f-key" type="password" autocomplete="new-password" placeholder="{{ _('sk-…') }}">
+        <span class="help" id="f-key-help">{{ _('Stored on this server and sent to the upstream as a Bearer token.') }}</span>
+      </div>
+      <div class="field">
+        <div class="inline"><label class="lbl" for="f-models" style="font-weight:600;font-size:12.5px">{{ _('Models') }}</label><span class="spacer"></span><button class="btn sm" type="button" id="fetch-models">{{ _('Fetch from upstream') }}</button></div>
+        <textarea class="textarea" id="f-models" placeholder="gpt-4o-mini&#10;gpt-4o&#10;claude-*"></textarea>
+        <span class="help">{{ _('One per line or comma-separated. Wildcards such as {example} match any model with that prefix.', example='<code>gpt-*</code>')|safe }}</span>
+      </div>
+      <div class="field">
+        <label for="f-mapping">{{ _('Model mapping') }} <span class="sub">{{ _('(optional)') }}</span></label>
+        <textarea class="textarea" id="f-mapping" placeholder="gpt-4=gpt-4o&#10;my-alias=vendor/real-model-name"></textarea>
+        <span class="help"><code>public-name=upstream-name</code>{{ _(', one per line. Clients ask for the left side; the channel receives the right side.') }}</span>
+      </div>
+      <div class="field">
+        <label for="f-headers">{{ _('Extra headers') }} <span class="sub">{{ _('(optional)') }}</span></label>
+        <textarea class="textarea" id="f-headers" placeholder="HTTP-Referer: https://my.app&#10;X-Title: My App"></textarea>
+      </div>
+      <div class="row">
+        <div class="field"><label for="f-pri">{{ _('Priority') }}</label><input class="input" id="f-pri" type="number" value="0" step="1"><span class="help">{{ _('Higher goes first.') }}</span></div>
+        <div class="field"><label for="f-wt">{{ _('Weight') }}</label><input class="input" id="f-wt" type="number" value="1" min="1" step="1"><span class="help">{{ _('Share within a priority.') }}</span></div>
+        <div class="field"><label for="f-to">{{ _('Timeout (s)') }}</label><input class="input" id="f-to" type="number" value="120" min="5" max="1800" step="1"></div>
+      </div>
+      <div class="inline"><label class="switch"><input type="checkbox" id="f-enabled" checked><span class="track"></span></label><span>{{ _('Enabled') }}</span></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" type="button" data-close="channel-modal">{{ _('Cancel') }}</button>
+      <button class="btn primary" type="submit" id="save">{{ _('Save') }}</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="modal" id="test-modal">
+  <div class="modal-head"><h2>{{ _('Test channel') }}</h2><button class="x" type="button" data-close="test-modal" aria-label="{{ _('Close') }}">&times;</button></div>
+  <div class="modal-body">
+    <p class="sub" style="margin-top:0">{{ _('Probe') }} <strong id="t-name"></strong> {{ _('directly, without going through routing.') }}</p>
+    <div class="field">
+      <label for="t-mode">{{ _('Check') }}</label>
+      <select class="select" id="t-mode">
+        <option value="models">{{ _('List models (GET /models) — free') }}</option>
+        <option value="chat">{{ _('Tiny chat request (max_tokens 1) — may cost a fraction of a cent') }}</option>
+      </select>
+    </div>
+    <div class="field" id="t-model-wrap" hidden>
+      <label for="t-model">{{ _('Model') }}</label>
+      <input class="input mono" id="t-model" placeholder="{{ _('leave blank to use the first listed model') }}">
+    </div>
+    <div id="t-result"></div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn" type="button" data-close="test-modal">{{ _('Close') }}</button>
+    <button class="btn primary" type="button" id="t-run">{{ _('Run test') }}</button>
+  </div>
+</dialog>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='js/channels.js') }}?v={{ v }}"></script>{% endblock %}

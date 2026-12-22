@@ -1,0 +1,32 @@
+# Virtualenvs and tooling
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+secret.key
+*.pem
+
+# Runtime data: SQLite DB, logs, PID files, first-run password
+data/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.log
+*.pid
+
+# Backups, archives and OS noise
+*.tgz
+*.tar.gz
+*.zip
+.DS_Store
+Thumbs.db

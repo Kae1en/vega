@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Models & pricing') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ _('Models & pricing') }}</h1>
+    <p>{{ _('Per-model controls: prices per 1M tokens, context window, max output tokens, free flag and optional direct endpoint. A model with no price costs $0; a free model costs $0 even if a price is filled in.') }}</p>
+  </div>
+  <div class="actions"><a class="btn" href="/admin/pools">{{ _('Routing pools') }}</a><button class="btn primary" id="add" type="button">{{ _('+ Configure model') }}</button></div>
+</div>
+
+<div class="card" style="margin-bottom:16px">
+  <div class="card-head"><h2>{{ _('Model configurations') }}</h2><span class="sub" id="price-count"></span></div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ _('Model') }}</th>
+          <th>{{ _('Price per 1M') }}</th>
+          <th class="num">{{ _('Context') }}</th>
+          <th class="num">{{ _('Max output') }}</th>
+          <th>{{ _('Type') }}</th>
+          <th>{{ _('Endpoint') }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="price-rows"><tr><td colspan="7" class="empty">{{ _('Loading…') }}</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head"><h2>{{ _('Served by your channels') }}</h2><span class="sub" id="disc-count"></span></div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>{{ _('Model') }}</th><th>{{ _('Channels') }}</th><th>{{ _('Status') }}</th><th></th></tr></thead>
+      <tbody id="disc-rows"><tr><td colspan="4" class="empty">{{ _('Loading…') }}</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<dialog class="modal wide" id="price-modal">
+  <form id="price-form" autocomplete="off">
+    <div class="modal-head"><h2 id="price-modal-title">{{ _('Configure model') }}</h2><button class="x" type="button" data-close="price-modal" aria-label="{{ _('Close') }}">&times;</button></div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="f-model">{{ _('Model') }}</label>
+        <input class="input mono" id="f-model" required maxlength="200" list="model-list" placeholder="{{ _('exactly as clients request it') }}">
+        <datalist id="model-list"></datalist>
+        <span class="help">{{ _('Matched by the model name clients send. Editing a saved model keeps its name fixed.') }}</span>
+      </div>
+
+      <div class="row">
+        <div class="field"><label for="f-in">{{ _('Input USD / 1M tokens') }}</label><input class="input" id="f-in" type="number" min="0" step="any" value="0"></div>
+        <div class="field"><label for="f-out">{{ _('Output USD / 1M tokens') }}</label><input class="input" id="f-out" type="number" min="0" step="any" value="0"></div>
+      </div>
+
+      <div class="field" style="margin-bottom:14px">
+        <div class="inline">
+          <label class="switch"><input type="checkbox" id="f-free"><span class="track"></span></label>
+          <span><strong>{{ _('Free model') }}</strong></span>
+        </div>
+        <span class="help">{{ _('Forces cost to $0, shows a Free badge in catalogs, and lets customers call it even with a $0 balance or used-up key quota. Prices above are ignored while this is on.') }}</span>
+      </div>
+
+      <h2 style="font-size:14px;margin:18px 0 12px">{{ _('Limits') }}</h2>
+      <div class="row">
+        <div class="field">
+          <label for="f-context">{{ _('Context window (tokens)') }}</label>
+          <input class="input" id="f-context" type="number" min="0" step="1" value="0">
+          <span class="help">{{ _('Prompt + completion budget. Requests whose prompt exceeds it get a 400; max tokens are clamped to what is left. 0 = unlimited.') }}</span>
+        </div>
+        <div class="field">
+          <label for="f-maxout">{{ _('Max output tokens') }}</label>
+          <input class="input" id="f-maxout" type="number" min="0" step="1" value="0">
+          <span class="help">{{ _('Caps max_tokens / max_completion_tokens and fills it in when the client omits it. 0 = no limit and no injection.') }}</span>
+        </div>
+      </div>
+
+      <h2 style="font-size:14px;margin:18px 0 12px">{{ _('Endpoint') }}</h2>
+      <div class="field">
+        <label for="f-endpoint">{{ _('Custom endpoint base URL') }}</label>
+        <input class="input mono" id="f-endpoint" maxlength="500" placeholder="{{ _('https://api.example.com/v1') }}">
+        <span class="help">{{ _('Optional. If set, requests for this model go directly to this base URL using the model name as-is instead of the channels that list it. Makes the model callable even without a channel.') }}</span>
+      </div>
+      <div class="field">
+        <label for="f-endpoint-key">{{ _('Endpoint API key') }}</label>
+        <input class="input mono" id="f-endpoint-key" maxlength="500" autocomplete="off" placeholder="{{ _('sk-… (optional)') }}">
+        <span class="help">{{ _('Optional. Sent as a Bearer token to the custom endpoint. Leave blank to keep the saved key.') }}</span>
+      </div>
+
+      <div class="field">
+        <label for="f-note">{{ _('Note') }}</label>
+        <input class="input" id="f-note" maxlength="200" placeholder="{{ _('optional; shown on model cards') }}">
+      </div>
+
+      <p class="sub" style="margin:0">{{ _('Without a custom endpoint, routing, failover and model mapping continue to use your channels. Context and output limits apply to chat/completions requests; free pricing applies everywhere.') }}</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" type="button" data-close="price-modal">{{ _('Cancel') }}</button>
+      <button class="btn primary" type="submit" id="save">{{ _('Save') }}</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='js/models.js') }}?v={{ v }}"></script>{% endblock %}

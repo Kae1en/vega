@@ -1,0 +1,168 @@
+{% extends "portal_base.html" %}
+{% block title %}{{ _('Profile') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ _('Profile & security') }}</h1>
+    <p>{{ _('Your account details, sign-in methods, password and session controls.') }}</p>
+  </div>
+  <div class="actions"><a class="btn" href="/dashboard/billing">{{ _('View balance') }}</a></div>
+</div>
+
+{% if account_notice %}<div class="alert info">{{ account_notice }}</div>{% endif %}
+{% if account_error %}<div class="alert err">{{ account_error }}</div>{% endif %}
+
+<div class="card profile-card">
+  <div class="profile-cover" aria-hidden="true"></div>
+  <div class="profile-body">
+    <div class="profile-top">
+      <div class="profile-avatar-wrap">
+        <div class="profile-avatar" id="a-avatar" style="--hue: {{ (portal_user.username|length * 37) % 360 }}">
+          <span id="a-avatar-initials">{{ portal_user.initials }}</span>
+          <img id="a-avatar-img" alt="" hidden{% if portal_user.avatar %} src="{{ portal_user.avatar }}"{% endif %}>
+        </div>
+        <div class="profile-photo-actions">
+          <input type="file" id="a-avatar-file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="{{ _('Profile photo') }}" hidden>
+          <button class="btn sm" type="button" id="a-avatar-btn">{{ _('Change photo') }}</button>
+          <button class="btn sm ghost" type="button" id="a-avatar-remove"{% if not portal_user.avatar %} hidden{% endif %}>{{ _('Remove photo') }}</button>
+        </div>
+      </div>
+      <div class="profile-identity">
+        <div class="profile-name-row">
+          <h2 id="a-profile-name">{{ portal_user.name }}</h2>
+          <span class="badge {{ 'ok' if portal_user.status == 'active' else 'err' }}" id="a-profile-status"><span class="dot"></span>{{ _('Active') if portal_user.status == 'active' else portal_user.status }}</span>
+        </div>
+        <div class="sub"><span id="a-profile-handle">@{{ portal_user.username }}</span> · <span id="a-profile-email">{{ portal_user.email }}</span></div>
+        <p class="profile-bio" id="a-profile-bio"{% if not portal_user.bio %} hidden{% endif %}>{{ portal_user.bio }}</p>
+        <div class="profile-chips">
+          <span class="profile-chip">{{ _('Member since') }} <strong id="a-profile-since">—</strong></span>
+          <span class="profile-chip">{{ _('Last sign-in') }} <strong id="a-profile-login">—</strong></span>
+        </div>
+      </div>
+    </div>
+    <div class="profile-stats" id="a-stats">
+      <div><span class="sub">{{ _('API keys') }}</span><strong id="a-stat-keys">—</strong></div>
+      <div><span class="sub">{{ _('Requests') }}</span><strong id="a-stat-reqs">—</strong></div>
+      <div><span class="sub">{{ _('Total spend') }}</span><strong id="a-stat-spend">—</strong></div>
+      <div><span class="sub">{{ _('Balance') }}</span><strong id="a-stat-balance">—</strong></div>
+    </div>
+  </div>
+</div>
+
+<div class="grid cols-2" style="margin-top:16px">
+  <div class="card card-pad">
+    <h2 style="font-size:15px">{{ _('Edit profile') }}</h2>
+    <p class="sub" style="margin:6px 0 16px">{{ _('Your username identifies the account at sign-in. Email is used to sign in and contact you about the service.') }}</p>
+    <form id="profile-form" autocomplete="off">
+      <div class="field">
+        <label for="a-username">{{ _('Username') }}</label>
+        <input class="input" id="a-username" disabled>
+      </div>
+      <div class="field">
+        <label for="a-email">{{ _('Email') }}</label>
+        <input class="input" id="a-email" disabled>
+      </div>
+      <div class="field">
+        <label for="a-name">{{ _('Display name') }}</label>
+        <input class="input" id="a-name" maxlength="80" placeholder="{{ _('How should we address you?') }}" required>
+        <span class="help">{{ _('Shown on your dashboard and in the gateway navigation.') }}</span>
+      </div>
+      <div class="field">
+        <label for="a-bio">{{ _('Bio') }}</label>
+        <textarea class="textarea profile-bio-input" id="a-bio" rows="3" maxlength="280" placeholder="{{ _('Tell us a little about yourself') }}"></textarea>
+        <div class="field-foot">
+          <span class="help">{{ _('A short bio shown on your profile.') }}</span>
+          <span class="help" id="a-bio-count">0 / 280</span>
+        </div>
+      </div>
+      <button class="btn primary" type="submit" id="a-save">{{ _('Save profile') }}</button>
+    </form>
+  </div>
+
+  <div class="card card-pad">
+    <h2 style="font-size:15px" id="a-pw-title">{{ _('Password') }}</h2>
+    <p class="sub" id="a-pw-desc" style="margin:6px 0 16px">{{ _('Use at least 8 characters and choose something you don\'t use on other sites.') }}</p>
+    <form id="pw-form" autocomplete="off">
+      <div class="field" id="a-current-field">
+        <label for="a-current">{{ _('Current password') }}</label>
+        <input class="input" id="a-current" type="password" autocomplete="current-password" required>
+      </div>
+      <div class="field">
+        <label for="a-new">{{ _('New password') }}</label>
+        <input class="input" id="a-new" type="password" minlength="8" maxlength="200" autocomplete="new-password" required>
+      </div>
+      <div class="field">
+        <label for="a-confirm">{{ _('Confirm new password') }}</label>
+        <input class="input" id="a-confirm" type="password" minlength="8" maxlength="200" autocomplete="new-password" required>
+      </div>
+      <button class="btn primary" type="submit" id="a-pw-save">{{ _('Update password') }}</button>
+    </form>
+  </div>
+</div>
+
+<div class="card card-pad" style="margin-top:16px">
+  <h2 style="font-size:15px">{{ _('Sign-in methods') }}</h2>
+  <p class="sub" style="margin:6px 0 16px">{{ _('Ways you can sign in to this account. Connect GitHub or Google to sign in with one click.') }}</p>
+  <div class="auth-methods">
+    <div class="auth-method">
+      <div class="method-main">
+        <span class="method-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg></span>
+        <div>
+          <strong>{{ _('Password') }}</strong>
+          <span class="sub" id="a-pw-method-sub">{{ _("Sign in with your username or email and password.") if has_password else _("No password set yet. Add one below to sign in without an email code.") }}</span>
+        </div>
+      </div>
+      <span class="badge {{ 'ok' if has_password else 'warn' }}" id="a-pw-badge"><span class="dot"></span>{{ _("Set") if has_password else _("Not set") }}</span>
+    </div>
+    {% for provider in ["github", "google"] %}
+      {% set pname = "GitHub" if provider == "github" else "Google" %}
+      {% set link = linked_providers|selectattr("provider", "equalto", provider)|list|first %}
+      <div class="auth-method">
+        <div class="method-main">
+          <span class="method-icon">
+            {% if provider == "github" %}
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .8C5.7.8.6 5.9.6 12.2c0 5 3.3 9.3 7.8 10.8.6.1.8-.3.8-.6v-2.1c-3.2.7-3.8-1.4-3.8-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.7 2.6 1.2 3.3.9.1-.7.4-1.2.7-1.5-2.5-.3-5.2-1.3-5.2-5.7 0-1.3.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.5.2 2.7.1 3 .7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.2 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6 4.5-1.5 7.8-5.8 7.8-10.8C23.4 5.9 18.3.8 12 .8z"/></svg>
+            {% else %}
+            <svg viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.81.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.34A9 9 0 0 0 9 18z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.9 11.43 0 9 0A9 9 0 0 0 .96 4.94l3.01 2.34C4.68 5.16 6.66 3.58 9 3.58z"/><path fill="#FBBC05" d="M3.97 10.72A5.41 5.41 0 0 1 3.69 9c0-.6.1-1.18.28-1.72V4.94H.96A9 9 0 0 0 0 9c0 1.45.35 2.82.96 4.06l3.01-2.34z"/></svg>
+            {% endif %}
+          </span>
+          <div>
+            <strong>{{ pname }}</strong>
+            <span class="sub">{% if link %}{{ _('Connected as {email}', email=link.email) }}{% elif providers[provider] %}{{ _('Not connected') }}{% else %}{{ _('Not configured on this site') }}{% endif %}</span>
+          </div>
+        </div>
+        {% if link %}
+          <form method="post" action="/account/auth/unlink/{{ provider }}"><button class="btn sm danger" type="submit">{{ _('Disconnect') }}</button></form>
+        {% elif providers[provider] %}
+          <a class="btn sm" href="/auth/{{ provider }}?link=1">{{ _('Connect') }}</a>
+        {% else %}
+          <span class="badge"><span class="dot"></span>{{ _('Off') }}</span>
+        {% endif %}
+      </div>
+    {% endfor %}
+    <div class="auth-method">
+      <div class="method-main">
+        <span class="method-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></span>
+        <div>
+          <strong>{{ _('Email code') }}</strong>
+          <span class="sub">{% if email_enabled %}{{ _('We can email a one-time code to {email}', email=portal_user.email) }}{% else %}{{ _('Not configured on this site') }}{% endif %}</span>
+        </div>
+      </div>
+      <span class="badge {{ 'ok' if email_enabled else '' }}"><span class="dot"></span>{{ _("Available") if email_enabled else _("Off") }}</span>
+    </div>
+  </div>
+</div>
+
+<div class="card card-pad" style="margin-top:16px">
+  <h2 style="font-size:15px">{{ _('Account') }}</h2>
+  <div class="account-facts four" id="a-facts">
+    <div><span class="sub">{{ _('Member since') }}</span><strong id="a-since">—</strong></div>
+    <div><span class="sub">{{ _('Last sign-in') }}</span><strong id="a-last-login">—</strong></div>
+    <div><span class="sub">{{ _('Account status') }}</span><strong id="a-status">—</strong></div>
+    <div><span class="sub">{{ _('Balance') }}</span><strong id="a-balance">—</strong></div>
+  </div>
+  <form method="post" action="/signout" style="margin-top:16px">
+    <button class="btn danger" type="submit">{{ _('Sign out of this browser') }}</button>
+  </form>
+</div>
+{% endblock %}

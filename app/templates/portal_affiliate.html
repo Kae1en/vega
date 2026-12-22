@@ -1,0 +1,90 @@
+{% extends "portal_base.html" %}
+{% block title %}{{ _('Affiliate program') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ _('Affiliate program') }}</h1>
+    <p>{{ _('Share your link. When someone signs up through it, you earn a commission on their API usage — credited straight to your balance.') }}</p>
+  </div>
+  <div class="actions">
+    <button class="btn" id="aff-copy-code" type="button">{{ _('Copy code') }}</button>
+    <button class="btn primary" id="aff-copy-link" type="button">{{ _('Copy invite link') }}</button>
+  </div>
+</div>
+
+<div class="alert err" id="aff-disabled" hidden>{{ _('The affiliate program is currently paused by the operator. Your link and referrals are kept, but new commissions will not accrue until it is re-enabled.') }}</div>
+
+<div class="grid cols-4">
+  <div class="card stat">
+    <div class="label">{{ _('Referred users') }}</div>
+    <div class="value" id="aff-referrals">—</div>
+    <div class="hint" id="aff-referrals-h">{{ _('People who signed up with your link') }}</div>
+  </div>
+  <div class="card stat">
+    <div class="label">{{ _('Active referrals') }}</div>
+    <div class="value" id="aff-active">—</div>
+    <div class="hint" id="aff-active-h">{{ _('Accounts in good standing') }}</div>
+  </div>
+  <div class="card stat">
+    <div class="label">{{ _('Earned · all time') }}</div>
+    <div class="value" id="aff-earned">—</div>
+    <div class="hint">{{ _('Commission credited to your balance') }}</div>
+  </div>
+  <div class="card stat">
+    <div class="label">{{ _('Earned · 30 days') }}</div>
+    <div class="value" id="aff-earned-30">—</div>
+    <div class="hint" id="aff-spend-30">—</div>
+  </div>
+</div>
+
+<div class="grid split" style="margin-top:16px">
+  <div class="card card-pad">
+    <h2 style="font-size:15px">{{ _('Your referral link') }}</h2>
+    <p class="sub" style="margin:6px 0 14px">{{ _('Anyone who creates an account through this link is linked to you for the lifetime of their account.') }}</p>
+    <div class="field">
+      <label for="aff-link">{{ _('Invite link') }}</label>
+      <div class="copyable">
+        <input class="input mono" id="aff-link" readonly>
+        <button class="btn" type="button" id="aff-copy-link-2">{{ _('Copy') }}</button>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:0">
+      <label for="aff-code">{{ _('Referral code') }}</label>
+      <div class="copyable">
+        <input class="input mono" id="aff-code" readonly>
+        <button class="btn" type="button" id="aff-copy-code-2">{{ _('Copy') }}</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-pad">
+    <h2 style="font-size:15px">{{ _('How it works') }}</h2>
+    <ol class="aff-steps">
+      <li><strong>{{ _('Share your link') }}</strong><span>{{ _('Post it, send it, or add it to your docs and social profiles.') }}</span></li>
+      <li><strong>{{ _('They sign up') }}</strong><span>{{ _('New accounts created through your link are attributed to you automatically.') }}</span></li>
+      <li><strong>{{ _('You earn') }} <span id="aff-rate">—</span></strong><span>{{ _('Every paid API request they make credits you a commission, instantly, with no cap and no waiting period.') }}</span></li>
+    </ol>
+    <p class="sub" style="margin:12px 0 0">{{ _('Commission is paid from platform revenue on successful, billed requests. Playground usage counts too.') }}</p>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <div class="card-head"><h2>{{ _('Your referrals') }}</h2><span class="sub">{{ _('usernames only; emails stay private') }}</span></div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>{{ _('User') }}</th><th>{{ _('Joined') }}</th><th>{{ _('Status') }}</th><th class="num">{{ _('Requests · 30d') }}</th><th class="num">{{ _('Spend · 30d') }}</th><th class="num">{{ _('You earned') }}</th></tr></thead>
+      <tbody id="aff-rows"><tr><td colspan="6" class="empty">{{ _('Loading…') }}</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <div class="card-head"><h2>{{ _('Commission history') }}</h2><span class="sub">{{ _('latest 20') }}</span></div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>{{ _('When') }}</th><th>{{ _('Description') }}</th><th class="num">{{ _('Amount') }}</th><th class="num">{{ _('Balance after') }}</th></tr></thead>
+      <tbody id="aff-txns"><tr><td colspan="4" class="empty">{{ _('Loading…') }}</td></tr></tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

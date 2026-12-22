@@ -1,0 +1,68 @@
+{% extends "portal_base.html" %}
+{% block title %}{{ _('Usage & requests') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ _('Usage & requests') }}</h1>
+    <p>{{ _('Requests made with your API keys and playground, with token counts, cost and latency for every call.') }}</p>
+  </div>
+  <div class="actions">
+    <select class="select" id="u-hours" style="width:auto" aria-label="{{ _('Time window') }}">
+      <option value="24" selected>{{ _('Last 24 hours') }}</option>
+      <option value="168">{{ _('Last 7 days') }}</option>
+      <option value="720">{{ _('Last 30 days') }}</option>
+    </select>
+    <select class="select" id="u-status" style="width:auto" aria-label="{{ _('Status filter') }}">
+      <option value="">{{ _('All statuses') }}</option>
+      <option value="ok">{{ _('Successful only') }}</option>
+      <option value="error">{{ _('Errors only') }}</option>
+    </select>
+    <select class="select" id="u-model" style="width:auto;max-width:200px" aria-label="{{ _('Model filter') }}">
+      <option value="">{{ _('All models') }}</option>
+    </select>
+    <button class="btn" id="u-refresh" type="button">{{ _('Refresh') }}</button>
+  </div>
+</div>
+
+<div class="grid cols-4">
+  <div class="card stat"><div class="label">{{ _('Requests') }}</div><div class="value" id="u-req">—</div><div class="hint" id="u-req-h"></div></div>
+  <div class="card stat"><div class="label">{{ _('Success rate') }}</div><div class="value" id="u-rate">—</div><div class="hint" id="u-rate-h"></div></div>
+  <div class="card stat"><div class="label">{{ _('Tokens') }}</div><div class="value" id="u-tok">—</div><div class="hint" id="u-tok-h"></div></div>
+  <div class="card stat"><div class="label">{{ _('Spend') }}</div><div class="value" id="u-cost">—</div><div class="hint">{{ _('Models with a price set') }}</div></div>
+</div>
+
+<div class="grid split" style="margin-top:16px">
+  <div class="card">
+    <div class="card-head"><h2>{{ _('Requests over time') }}</h2><span class="sub"><span class="badge accent">{{ _('ok') }}</span> <span class="badge err">{{ _('errors') }}</span></span></div>
+    <div class="card-pad chart" id="u-chart"><div class="empty">{{ _('Loading chart…') }}</div></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>{{ _('Top models') }}</h2><span class="sub" id="u-top-sub"></span></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>{{ _('Model') }}</th><th class="num">{{ _('Req') }}</th><th class="num">{{ _('Tokens') }}</th><th class="num">{{ _('Cost') }}</th></tr></thead>
+        <tbody id="u-top"><tr><td colspan="4" class="empty">{{ _('Loading…') }}</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <div class="card-head"><h2>{{ _('Request log') }}</h2><span class="sub" id="u-log-sub"></span></div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>{{ _('When') }}</th><th>{{ _('Model') }}</th><th>{{ _('Endpoint') }}</th><th>{{ _('Key') }}</th><th>{{ _('Status') }}</th><th class="num">{{ _('Tokens in / out') }}</th><th class="num">{{ _('Latency') }}</th><th class="num">{{ _('Cost') }}</th></tr>
+      </thead>
+      <tbody id="u-rows"><tr><td colspan="8" class="empty">{{ _('Loading…') }}</td></tr></tbody>
+    </table>
+  </div>
+  <div class="pager" id="u-pager">
+    <span id="u-pageinfo">—</span>
+    <div class="actions">
+      <button class="btn sm" type="button" id="u-prev" disabled>{{ _('← Previous') }}</button>
+      <button class="btn sm" type="button" id="u-next" disabled>{{ _('Next →') }}</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

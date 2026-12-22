@@ -1,0 +1,10 @@
+<form class="lang-switch" method="get" action="/language">
+  <input type="hidden" name="next" value="{{ lang_next }}">
+  <span class="lang-pick lang-pick-flag" data-lang="{{ lang }}">
+    <span class="lang-flag" data-flag="{{ lang }}" aria-hidden="true"></span>
+    <select class="select lang-select" name="lang" aria-label="{{ _('Language') }}">
+      {% for l in languages %}<option value="{{ l.code }}"{% if l.code == lang %} selected{% endif %} data-name="{{ l.name }}">{{ l.short }}</option>{% endfor %}
+    </select>
+  </span>
+  <noscript><button class="btn sm" type="submit">{{ _("Go") }}</button></noscript>
+</form>

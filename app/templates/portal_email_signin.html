@@ -1,0 +1,23 @@
+{% extends "portal_auth_base.html" %}
+{% block title %}{{ _('Sign in with email') }}{% endblock %}
+{% block content %}
+<form class="card login-card auth-card" method="post" action="/signin/email" autocomplete="on">
+  <div class="brand"><a class="brand-link" href="/">{% include "_vega_mark.html" %}<span>{{ site_name }}</span></a></div>
+  <div class="xmas-card" aria-hidden="true"><span class="xmas-script">{{ _('Merry Christmas') }}</span><span class="xmas-card-sub">{{ _('Happy Holidays') }}</span></div>
+  <h1 class="auth-title">{{ _('Sign in with email') }}</h1>
+  <p class="sub auth-sub">{{ _('We\'ll email you a 6-digit code. No password needed.') }}</p>
+  {% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+  {% if auth_error %}<div class="alert err">{{ auth_error }}</div>{% endif %}
+  {% if allow_signups and signup_bonus > 0 %}<div class="alert info">{{ _('New emails create an account with a ${amount} welcome credit.', amount="%.2f"|format(signup_bonus)) }}</div>{% endif %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <input type="hidden" name="ref" value="{{ ref }}">
+  <div class="field">
+    <label for="email">{{ _('Email address') }}</label>
+    <input class="input" id="email" name="email" type="email" value="{{ email }}" autocomplete="email" maxlength="255" required autofocus>
+    <span class="help">{{ _('The code expires in {minutes} minutes and works once.', minutes=email_code_ttl) }}</span>
+  </div>
+  <button class="btn primary lg" type="submit" style="width:100%">{{ _('Send me a code') }}</button>
+  <p class="sub auth-alt">{{ _('Prefer a password or another provider?') }} <a href="/signin{% if next and next != '/dashboard' %}?next={{ next|urlencode }}{% endif %}">{{ _('Back to sign in') }}</a></p>
+  <p class="sub auth-back"><a href="/">{{ _('← Back to {site}', site=site_name) }}</a></p>
+</form>
+{% endblock %}

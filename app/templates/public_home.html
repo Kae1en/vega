@@ -1,0 +1,223 @@
+{% extends "public_base.html" %}
+{% block title %}{{ _('One API for every model') }}{% endblock %}
+{% block content %}
+<section class="pub-hero">
+  <span class="pub-eyebrow"><span class="dot"></span> {{ _('OpenAI-compatible API gateway') }}</span>
+  <h1>{{ _('Every model.') }} <span class="grad">{{ _('One API.') }}</span></h1>
+  <p class="lead">{{ _('{site} gives your apps a single OpenAI-compatible endpoint with automatic failover, token accounting, per-key quotas and built-in web search.', site=site_name) }}</p>
+
+  <form class="pub-search" action="/chat" method="get">
+    <input type="hidden" name="web" value="1">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+    <input class="input" type="search" name="q" placeholder="{{ _('Search the web and ask an AI…') }}" autocomplete="off" aria-label="{{ _('Search the web and ask an AI') }}">
+    <button class="btn primary" type="submit">{{ _('Search') }}</button>
+  </form>
+
+  <div class="pub-base">
+    <span class="pub-base-label">{{ _('Base URL') }}</span>
+    <div class="copyable">
+      <code class="code">{{ base_url }}/v1</code>
+      <button class="btn" type="button" data-copy="{{ base_url }}/v1">{{ _('Copy') }}</button>
+    </div>
+  </div>
+  <div class="pub-cta">
+    <a class="btn primary lg" href="/models">{{ _('Browse models') }}</a>
+    <a class="btn lg" href="/chat">{{ _('Open chat') }}</a>
+    <a class="btn lg ghost" href="/docs">{{ _('API docs →') }}</a>
+  </div>
+</section>
+
+<div class="xmas-scene" aria-hidden="true">
+  <svg viewBox="0 0 1200 230" preserveAspectRatio="xMidYMax slice">
+    <!-- stars and moon -->
+    <g fill="#b8912f">
+      <circle cx="140" cy="38" r="1.6"/><circle cx="310" cy="22" r="1.3"/><circle cx="470" cy="44" r="1.5"/>
+      <circle cx="640" cy="26" r="1.2"/><circle cx="760" cy="52" r="1.5"/><circle cx="905" cy="30" r="1.3"/>
+      <circle cx="1130" cy="24" r="1.2"/><circle cx="66" cy="64" r="1.2"/><circle cx="1190" cy="58" r="1.3"/>
+    </g>
+    <path d="M730 36l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#d9b25a"/>
+    <circle cx="1082" cy="58" r="22" fill="#fdf7e8" stroke="#d9b25a" stroke-width="1.2"/>
+    <!-- distant hills -->
+    <path d="M0 168C140 132 280 148 420 138 560 128 690 96 840 112 980 126 1100 108 1200 124L1200 230 0 230Z" fill="#eaf3fa"/>
+    <path d="M0 190C160 160 330 176 500 166 660 156 800 132 960 150 1080 162 1150 158 1200 152L1200 230 0 230Z" fill="#dcebf6"/>
+    <!-- tall pines -->
+    <g fill="#ffffff" stroke="#24594a" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M150 182l30-72 30 72-10-6-8 16h-24l-8-16z"/>
+      <path d="M118 190l20-52 20 52-9-4 7 12h-36l7-12z"/>
+      <path d="M980 180l34-82 34 82-12-7-9 18h-26l-9-18z"/>
+      <path d="M1042 190l22-56 22 56-9-4 8 12h-40l8-12z"/>
+      <path d="M790 168l20-50 20 50-9-4 7 12h-36l7-12z"/>
+      <path d="M250 174l16-42 16 42-8-4 6 10h-28l6-10z"/>
+    </g>
+    <g fill="#24594a">
+      <circle cx="180" cy="144" r="2"/><circle cx="1004" cy="134" r="2.2"/>
+      <circle cx="1064" cy="166" r="1.8"/><circle cx="810" cy="148" r="1.8"/>
+    </g>
+    <!-- village: houses and a church -->
+    <g stroke="#2b5e4e" stroke-width="1.4" stroke-linejoin="round">
+      <g fill="#ffffff">
+        <rect x="368" y="156" width="44" height="30" rx="2"/>
+        <path d="M360 158l30-20 30 20z" fill="#edf5fb"/>
+        <rect x="452" y="164" width="32" height="22" rx="2"/>
+        <path d="M446 166l22-15 22 15z" fill="#edf5fb"/>
+        <rect x="540" y="150" width="38" height="34" rx="2"/>
+        <path d="M532 152l27-19 27 19z" fill="#edf5fb"/>
+        <rect x="608" y="150" width="26" height="36"/>
+        <rect x="615" y="122" width="12" height="28"/>
+        <path d="M615 122l6-16 6 16z" fill="#edf5fb"/>
+      </g>
+      <g fill="#e0b052" stroke="none">
+        <rect x="378" y="164" width="7" height="8" rx="1"/><rect x="394" y="164" width="7" height="8" rx="1"/>
+        <rect x="462" y="170" width="6" height="6" rx="1"/>
+        <rect x="550" y="160" width="7" height="8" rx="1"/><rect x="565" y="160" width="7" height="8" rx="1"/>
+        <rect x="620" y="134" width="5" height="7" rx="1"/><rect x="617" y="160" width="7" height="9" rx="1"/>
+      </g>
+    </g>
+    <!-- foreground pines -->
+    <g fill="#ffffff" stroke="#1f4a3d" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M40 200l26-64 26 64-11-6-7 14h-16l-7-14z"/>
+      <path d="M1150 202l24-58 24 58-10-5-6 12h-16l-6-12z"/>
+    </g>
+    <!-- snow drift -->
+    <path d="M0 206C210 186 420 212 630 196 840 180 1020 204 1200 192L1200 230 0 230Z" fill="#ffffff" stroke="#dbe9f3" stroke-width="1"/>
+  </svg>
+</div>
+
+<section class="pub-section">
+  <div class="pub-stats">
+    <div class="card pub-stat">
+      <span class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></span>
+      <div><div class="value">{{ catalog|length }}</div><div class="label">{{ _('Models available') }}</div></div>
+    </div>
+    <div class="card pub-stat">
+      <span class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2.2"/><circle cx="19" cy="5" r="2.2"/><circle cx="19" cy="19" r="2.2"/><path d="M7 11l10-5M7 13l10 5"/></svg></span>
+      <div><div class="value">{{ provider_count }}</div><div class="label">{{ _('Providers behind one endpoint') }}</div></div>
+    </div>
+    <div class="card pub-stat">
+      <span class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>
+      <div><div class="value">{{ free_count }}</div><div class="label">{{ _('Free models ($0 per token)') }}</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="pub-section">
+  <div class="pub-head pub-head-row">
+    <div>
+      <h2>{{ _('Model marketplace') }}</h2>
+      <p>{{ _('Compare prices per 1M tokens and pick a model to chat with.') }}</p>
+    </div>
+    <a class="btn sm" href="/models">{{ _('All models →') }}</a>
+  </div>
+  {% if featured %}
+  <div class="mk-grid">
+    {% for m in featured %}
+    <div class="card mk-card">
+      <div class="mk-card-top">
+        <span class="mk-avatar" style="--hue: {{ m.hue }}">{{ m.model[:1]|upper }}</span>
+        <div class="mk-card-title"><code class="mk-model">{{ m.model }}</code></div>
+        {% if m.free %}<span class="badge ok">{{ _('Free') }}</span>{% endif %}
+      </div>
+      <div class="chips">{% for p in m.providers %}<span class="badge mk-provider">{{ _(p) if p in ('Model pool', 'Custom endpoint') else p }}</span>{% endfor %}</div>
+      {% if m.pool or m.context_length or m.max_output_tokens %}
+      <div class="chips mk-meta">
+        {% if m.pool %}
+        <span class="badge">{{ tn('{n} model', '{n} models', m.pool_count, n=m.pool_count) }}</span>
+        <span class="badge">{{ _('load balance') if m.pool_strategy == 'random' else _('failover') }}</span>
+        {% endif %}
+        {% if m.context_length %}<span class="badge">{{ _('{n} context', n="{:,}".format(m.context_length)) }}</span>{% endif %}
+        {% if m.max_output_tokens %}<span class="badge">{{ _('max {n} out', n="{:,}".format(m.max_output_tokens)) }}</span>{% endif %}
+      </div>
+      {% endif %}
+      <div class="mk-prices">
+        <div class="mk-price"><span class="sub">{{ _('Input / 1M') }}</span><strong>{{ m.input }}</strong></div>
+        <div class="mk-price"><span class="sub">{{ _('Output / 1M') }}</span><strong>{{ m.output }}</strong></div>
+      </div>
+      <div class="mk-actions">
+        <a class="btn sm primary" href="/chat?model={{ m.model|urlencode }}">{{ _('Chat →') }}</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card"><div class="empty">{{ _('No models are published yet. The administrator hasn\'t added a channel.') }}</div></div>
+  {% endif %}
+</section>
+
+<section class="pub-section">
+  <div class="pub-head">
+    <h2>{{ _('Why {site}', site=site_name) }}</h2>
+    <p>{{ _('Everything a regular AI API should have, self-hosted.') }}</p>
+  </div>
+  <div class="pub-features">
+    <div class="card card-pad">
+      <span class="feat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6M13 4l-2 16"/></svg></span>
+      <h3>{{ _('OpenAI-compatible') }}</h3>
+      <p>{{ _('Point any OpenAI SDK or client at {endpoint}. Chat, completions and embeddings.', endpoint='<code>/v1</code>')|safe }}</p>
+    </div>
+    <div class="card card-pad">
+      <span class="feat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 01-3 3H3"/></svg></span>
+      <h3>{{ _('Automatic failover') }}</h3>
+      <p>{{ _('Channels are tried by priority and weight; broken ones are skipped and auto-disabled.') }}</p>
+    </div>
+    <div class="card card-pad">
+      <span class="feat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg></span>
+      <h3>{{ _('Web search') }}</h3>
+      <p>{{ _('Search the web from the chat or through {endpoint}, then answer with citations.', endpoint='<code>POST /v1/search</code>')|safe }}</p>
+    </div>
+    <div class="card card-pad">
+      <span class="feat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg></span>
+      <h3>{{ _('Keys & quotas') }}</h3>
+      <p>{{ _('Per-key USD quota, requests-per-minute limit, expiry and model allow-lists.') }}</p>
+    </div>
+    <div class="card card-pad">
+      <span class="feat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>
+      <h3>{{ _('Streaming') }}</h3>
+      <p>{{ _('Server-sent events pass straight through, with usage accounting on every stream.') }}</p>
+    </div>
+    <div class="card card-pad">
+      <span class="feat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+      <h3>{{ _('Usage tracking') }}</h3>
+      <p>{{ _('Token counts, cost per request, latency and channel health in the admin dashboard.') }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="pub-section">
+  <div class="pub-head">
+    <h2>{{ _('Quick start') }}</h2>
+    <p>{{ _('Replace {key} with your gateway API key.', key='<code>sk-gw-...</code>')|safe }} <a href="/docs">{{ _('Full API docs →') }}</a></p>
+  </div>
+  <div class="card card-pad pub-snippet-group">
+    <div class="pub-tabs" role="tablist">
+      <button class="pub-tab active" type="button" data-tab="curl" role="tab">cURL</button>
+      <button class="pub-tab" type="button" data-tab="python" role="tab">Python</button>
+      <button class="pub-tab" type="button" data-tab="node" role="tab">Node.js</button>
+      <span class="spacer"></span>
+      <button class="btn sm" type="button" data-copy-snippet>{{ _('Copy') }}</button>
+    </div>
+    <pre class="code pub-snippet" data-pane="curl">curl {{ base_url }}/v1/chat/completions \
+  -H "Authorization: Bearer sk-gw-..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "{{ first_model }}",
+    "messages": [{"role": "user", "content": "Hello"}]
+  }'</pre>
+    <pre class="code pub-snippet" data-pane="python" hidden>from openai import OpenAI
+
+client = OpenAI(base_url="{{ base_url }}/v1", api_key="sk-gw-...")
+resp = client.chat.completions.create(
+    model="{{ first_model }}",
+    messages=[{"role": "user", "content": "Hello"}],
+)
+print(resp.choices[0].message.content)</pre>
+    <pre class="code pub-snippet" data-pane="node" hidden>import OpenAI from "openai";
+
+const client = new OpenAI({ baseURL: "{{ base_url }}/v1", apiKey: "sk-gw-..." });
+const resp = await client.chat.completions.create({
+  model: "{{ first_model }}",
+  messages: [{ role: "user", content: "Hello" }],
+});
+console.log(resp.choices[0].message.content);</pre>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends "public_base.html" %}
+{% block title %}{{ _('API docs') }}{% endblock %}
+{% block content %}
+<div class="page-head pub-page-head">
+  <div>
+    <h1>{{ _('API docs') }}</h1>
+    <p>{{ _('{site} speaks the OpenAI wire format. One endpoint, one key, every model.', site=site_name) }}</p>
+  </div>
+  <div class="actions"><a class="btn primary" href="/chat">{{ _('Open chat') }}</a></div>
+</div>
+
+<div class="docs-grid">
+  <aside class="card docs-toc">
+    <span class="lbl">{{ _('On this page') }}</span>
+    <a href="#overview">{{ _('Overview') }}</a>
+    <a href="#endpoints">{{ _('Endpoints') }}</a>
+    <a href="#chat">{{ _('Chat completions') }}</a>
+    <a href="#search">{{ _('Web search') }}</a>
+    <a href="#errors">{{ _('Errors & limits') }}</a>
+  </aside>
+
+  <div class="docs-body">
+    <section id="overview" class="docs-section">
+      <div class="grid cols-2">
+        <div class="card card-pad">
+          <h2 class="docs-title">{{ _('Base URL') }}</h2>
+          <p class="docs-sub">{{ _('Every endpoint lives under this URL.') }}</p>
+          <div class="copyable">
+            <code class="code" style="flex:1">{{ base_url }}/v1</code>
+            <button class="btn" type="button" data-copy="{{ base_url }}/v1">{{ _('Copy') }}</button>
+          </div>
+        </div>
+        <div class="card card-pad">
+          <h2 class="docs-title">{{ _('Authentication') }}</h2>
+          <p class="docs-sub">{{ _('Send your gateway key with every request.') }}</p>
+          <pre class="code">Authorization: Bearer sk-gw-...</pre>
+          <p class="sub" style="margin:10px 0 0">{{ _('The {header} header works as well. Keys are issued by the gateway administrator and can have a USD quota, a requests-per-minute limit, an expiry and a model allow-list.', header='<code>x-api-key: sk-gw-...</code>')|safe }}</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="endpoints" class="docs-section">
+      <div class="card">
+        <div class="card-head" style="padding-bottom:12px"><h2 class="docs-title" style="margin:0">{{ _('Endpoints') }}</h2></div>
+        <div class="table-wrap">
+          <table class="table docs-endpoints">
+            <tbody>
+              <tr><td><span class="badge accent">GET</span></td><td><code>/v1/models</code></td><td class="sub">{{ _('List models available to your key') }}</td></tr>
+              <tr><td><span class="badge accent">POST</span></td><td><code>/v1/chat/completions</code></td><td class="sub">{{ _('Chat completion (streaming with {stream})', stream='<code>"stream": true</code>')|safe }}</td></tr>
+              <tr><td><span class="badge accent">POST</span></td><td><code>/v1/completions</code></td><td class="sub">{{ _('Text completion') }}</td></tr>
+              <tr><td><span class="badge accent">POST</span></td><td><code>/v1/embeddings</code></td><td class="sub">{{ _('Embeddings') }}</td></tr>
+              <tr><td><span class="badge accent">POST</span></td><td><code>/v1/search</code></td><td class="sub">{{ _('Web search') }}</td></tr>
+              <tr><td><span class="badge">GET</span></td><td><code>/healthz</code></td><td class="sub">{{ _('Health check (no key required)') }}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="chat" class="docs-section">
+      <h2 class="docs-title">{{ _('Chat completions') }}</h2>
+      <p class="docs-sub">{{ _('Works with any OpenAI SDK. Set {stream} for server-sent events.', stream='<code>"stream": true</code>')|safe }}</p>
+      <div class="card card-pad pub-snippet-group">
+        <div class="pub-tabs" role="tablist">
+          <button class="pub-tab active" type="button" data-tab="curl" role="tab">cURL</button>
+          <button class="pub-tab" type="button" data-tab="python" role="tab">Python</button>
+          <button class="pub-tab" type="button" data-tab="node" role="tab">Node.js</button>
+          <span class="spacer"></span>
+          <button class="btn sm" type="button" data-copy-snippet>{{ _('Copy') }}</button>
+        </div>
+        <pre class="code pub-snippet" data-pane="curl">curl {{ base_url }}/v1/chat/completions \
+  -H "Authorization: Bearer sk-gw-..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "{{ first_model }}",
+    "messages": [
+      {"role": "system", "content": "You are helpful."},
+      {"role": "user", "content": "Hello"}
+    ],
+    "stream": true
+  }'</pre>
+        <pre class="code pub-snippet" data-pane="python" hidden>from openai import OpenAI
+
+client = OpenAI(base_url="{{ base_url }}/v1", api_key="sk-gw-...")
+stream = client.chat.completions.create(
+    model="{{ first_model }}",
+    messages=[{"role": "user", "content": "Hello"}],
+    stream=True,
+)
+for chunk in stream:
+    if chunk.choices and chunk.choices[0].delta.content:
+        print(chunk.choices[0].delta.content, end="")</pre>
+        <pre class="code pub-snippet" data-pane="node" hidden>import OpenAI from "openai";
+
+const client = new OpenAI({ baseURL: "{{ base_url }}/v1", apiKey: "sk-gw-..." });
+const stream = await client.chat.completions.create({
+  model: "{{ first_model }}",
+  messages: [{ role: "user", content: "Hello" }],
+  stream: true,
+});
+for await (const chunk of stream) {
+  process.stdout.write(chunk.choices[0]?.delta?.content ?? "");
+}</pre>
+      </div>
+    </section>
+
+    <section id="search" class="docs-section">
+      <h2 class="docs-title">{{ _('Web search') }}</h2>
+      <p class="docs-sub">{{ _('{endpoint} returns web results as JSON. Use it on its own or feed the results into a chat completion.', endpoint='<code>POST /v1/search</code>')|safe }}</p>
+      <div class="card card-pad pub-snippet-group">
+        <div class="pub-tabs" role="tablist">
+          <button class="pub-tab active" type="button" data-tab="curl" role="tab">cURL</button>
+          <button class="pub-tab" type="button" data-tab="python" role="tab">Python</button>
+          <span class="spacer"></span>
+          <button class="btn sm" type="button" data-copy-snippet>{{ _('Copy') }}</button>
+        </div>
+        <pre class="code pub-snippet" data-pane="curl">curl {{ base_url }}/v1/search \
+  -H "Authorization: Bearer sk-gw-..." \
+  -H "Content-Type: application/json" \
+  -d '{"query": "latest AI model releases", "max_results": 5}'</pre>
+        <pre class="code pub-snippet" data-pane="python" hidden>import requests
+
+resp = requests.post(
+    "{{ base_url }}/v1/search",
+    headers={"Authorization": "Bearer sk-gw-..."},
+    json={"query": "latest AI model releases", "max_results": 5},
+)
+for hit in resp.json()["results"]:
+    print(hit["title"], hit["url"])</pre>
+        <p class="sub" style="margin:12px 0 0">{{ _('Response: {shape}', shape='<code>{"object": "search", "query": "...", "results": [{"title", "url", "snippet"}]}</code>')|safe }}</p>
+      </div>
+    </section>
+
+    <section id="errors" class="docs-section">
+      <div class="card card-pad">
+        <h2 class="docs-title">{{ _('Errors & limits') }}</h2>
+        <p class="docs-sub">{{ _('Errors use the OpenAI shape: {shape}.', shape='<code>{"error": {"message", "type", "code"}}</code>')|safe }}</p>
+        <ul class="docs-list">
+          <li><code>401</code> {{ _('missing, invalid, disabled or expired API key') }}</li>
+          <li><code>429</code> {{ _('quota used up or requests-per-minute limit exceeded') }}</li>
+          <li><code>404</code> {{ _('model not served by any enabled channel (or not in the key\'s allow-list)') }}</li>
+          <li><code>502</code> {{ _('upstream unavailable / upstream auth error') }}</li>
+          <li><code>413</code> {{ _('request body larger than the configured limit') }}</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

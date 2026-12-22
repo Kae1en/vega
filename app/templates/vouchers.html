@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Vouchers') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ _('Vouchers') }}</h1>
+    <p>{{ _('Prepaid credit codes customers can redeem in their portal under Billing. Each account can redeem a given code once, up to its usage limit.') }}</p>
+  </div>
+  <div class="actions"><button class="btn primary" id="add" type="button">{{ _('+ Create voucher') }}</button></div>
+</div>
+
+<div class="grid cols-4" style="margin-bottom:16px">
+  <div class="card stat"><div class="label">{{ _('Vouchers') }}</div><div class="value" id="v-total">—</div><div class="hint">{{ _('All codes issued') }}</div></div>
+  <div class="card stat"><div class="label">{{ _('Active') }}</div><div class="value" id="v-active">—</div><div class="hint">{{ _('Redeemable now') }}</div></div>
+  <div class="card stat"><div class="label">{{ _('Redemptions') }}</div><div class="value" id="v-uses">—</div><div class="hint">{{ _('Total uses') }}</div></div>
+  <div class="card stat"><div class="label">{{ _('Credit issued') }}</div><div class="value" id="v-value">—</div><div class="hint">{{ _('Face value of all vouchers') }}</div></div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>{{ _('Voucher code') }}</th><th>{{ _('Note') }}</th><th class="num">{{ _('Amount') }}</th><th>{{ _('Uses') }}</th><th>{{ _('Expires') }}</th><th>{{ _('Status') }}</th><th></th></tr></thead>
+      <tbody id="rows"><tr><td colspan="7" class="empty">{{ _('Loading…') }}</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<dialog class="modal" id="voucher-modal">
+  <form id="voucher-form" autocomplete="off">
+    <div class="modal-head"><h2>{{ _('Create voucher') }}</h2><button class="x" type="button" data-close="voucher-modal" aria-label="{{ _('Close') }}">&times;</button></div>
+    <div class="modal-body">
+      <div class="field"><label for="f-code">{{ _('Voucher code') }}</label><input class="input mono" id="f-code" maxlength="48" placeholder="{{ _('leave empty to auto-generate') }}"><span class="help">{{ _('Letters, numbers and dashes; stored uppercase.') }}</span></div>
+      <div class="row">
+        <div class="field"><label for="f-amount">{{ _('Credit (USD)') }}</label><input class="input" id="f-amount" type="number" min="0.01" step="0.01" value="5" required></div>
+        <div class="field"><label for="f-max">{{ _('Max total redemptions') }}</label><input class="input" id="f-max" type="number" min="1" step="1" value="1" required><span class="help">{{ _('One use per account.') }}</span></div>
+      </div>
+      <div class="field"><label for="f-exp">{{ _('Expires') }}</label><input class="input" id="f-exp" type="date"><span class="help">{{ _('Leave empty for no expiry.') }}</span></div>
+      <div class="field"><label for="f-note">{{ _('Note') }}</label><input class="input" id="f-note" maxlength="160" placeholder="{{ _('e.g. launch promo') }}"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" type="button" data-close="voucher-modal">{{ _('Cancel') }}</button>
+      <button class="btn primary" type="submit" id="save">{{ _('Create voucher') }}</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='js/vouchers.js') }}?v={{ v }}"></script>{% endblock %}

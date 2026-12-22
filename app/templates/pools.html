@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Routing pools') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ _('Routing pools') }}</h1>
+    <p>{{ _('Group the models you want under one public model name. Callers request the pool name and the gateway tries the selected models — failing over across models, channels and custom endpoints. One member works as a simple alias; several make a failover or load-balanced group.') }}</p>
+  </div>
+  <div class="actions"><a class="btn" href="/admin/models">{{ _('Models & pricing') }}</a><button class="btn primary" id="add" type="button">{{ _('+ New pool') }}</button></div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>{{ _('Pool') }}</th><th>{{ _('Models in pool') }}</th><th>{{ _('Routing') }}</th><th>{{ _('Pricing') }}</th><th>{{ _('Status') }}</th><th></th></tr></thead>
+      <tbody id="pool-rows"><tr><td colspan="6" class="empty">{{ _('Loading…') }}</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<dialog class="modal wide" id="pool-modal">
+  <form id="pool-form" autocomplete="off">
+    <div class="modal-head"><h2 id="pool-modal-title">{{ _('New pool') }}</h2><button class="x" type="button" data-close="pool-modal" aria-label="{{ _('Close') }}">&times;</button></div>
+    <div class="modal-body">
+      <div class="row">
+        <div class="field">
+          <label for="f-name">{{ _('Pool name (model id)') }}</label>
+          <input class="input mono" id="f-name" required maxlength="200" placeholder="{{ _('e.g. free-pool or fast-chat') }}">
+          <span class="help">{{ _('Clients call this like any model: {example}. It cannot match an existing model name.', example='<code>"model": "free-pool"</code>')|safe }}</span>
+        </div>
+        <div class="field">
+          <label for="f-strategy">{{ _('Routing strategy') }}</label>
+          <select class="select" id="f-strategy">
+            <option value="failover">{{ _('Failover — try models in order') }}</option>
+            <option value="random">{{ _('Load balance — weighted random, then failover') }}</option>
+          </select>
+          <span class="help" id="f-strategy-help">{{ _('Tries the first model\'s channels, then moves down the list until one answers.') }}</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-desc">{{ _('Description') }} <span class="sub">{{ _('(optional)') }}</span></label>
+        <input class="input" id="f-desc" maxlength="300" placeholder="{{ _('shown on catalog cards') }}">
+      </div>
+
+      <div class="pool-free-row">
+        <label class="switch"><input type="checkbox" id="f-free"><span class="track"></span></label>
+        <div>
+          <strong>{{ _('Free pool') }}</strong>
+          <span class="help">{{ _('Every call costs $0 and stays usable at a $0 balance or an exhausted key quota. The pool shows a Free badge in catalogs; member prices are ignored for this pool.') }}</span>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:16px">
+        <div class="inline" style="flex-wrap:wrap">
+          <span class="lbl" style="font-weight:600;font-size:12.5px">{{ _('Models in this pool') }}</span>
+          <span class="spacer"></span>
+          <button class="btn sm" type="button" id="add-free">{{ _('+ Add free models') }}</button>
+          <button class="btn sm" type="button" id="add-member">{{ _('+ Add model') }}</button>
+        </div>
+        <div class="pool-members" id="pool-members" data-strategy="failover"></div>
+        <span class="help">{{ _('Order matters for failover. Each model uses its own channel mapping, custom endpoint, context window, output cap and price (unless the pool is free). For load balance, higher weight is picked more often; the others stay as failover.') }}</span>
+      </div>
+
+      <div class="inline" style="margin-top:4px"><label class="switch"><input type="checkbox" id="f-enabled" checked><span class="track"></span></label><span>{{ _('Enabled — listed in catalogs and callable') }}</span></div>
+      <datalist id="pool-model-list"></datalist>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" type="button" data-close="pool-modal">{{ _('Cancel') }}</button>
+      <button class="btn primary" type="submit" id="save">{{ _('Save') }}</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='js/pools.js') }}?v={{ v }}"></script>{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Dashboard') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ _('Dashboard') }}</h1>
+    <p>{{ _('Traffic, spend and channel health across the gateway.') }}</p>
+  </div>
+  <div class="actions">
+    <select class="select" id="range" style="width:auto">
+      <option value="24" selected>{{ _('Last 24 hours') }}</option>
+      <option value="168">{{ _('Last 7 days') }}</option>
+      <option value="720">{{ _('Last 30 days') }}</option>
+    </select>
+    <button class="btn" id="refresh" type="button">{{ _('Refresh') }}</button>
+  </div>
+</div>
+
+<div class="grid cols-4" id="stats">
+  <div class="card stat"><div class="label">{{ _('Requests') }}</div><div class="value" id="s-req">—</div><div class="hint" id="s-req-h"></div></div>
+  <div class="card stat"><div class="label">{{ _('Tokens') }}</div><div class="value" id="s-tok">—</div><div class="hint" id="s-tok-h"></div></div>
+  <div class="card stat"><div class="label">{{ _('Spend') }}</div><div class="value" id="s-cost">—</div><div class="hint">{{ _('Only models with a price set') }}</div></div>
+  <div class="card stat"><div class="label">{{ _('Avg latency') }}</div><div class="value" id="s-lat">—</div><div class="hint" id="s-lat-h"></div></div>
+</div>
+
+<div class="grid split" style="margin-top:16px">
+  <div class="card">
+    <div class="card-head"><h2>{{ _('Requests over time') }}</h2><span class="sub"><span class="badge accent">{{ _('ok') }}</span> <span class="badge err">{{ _('errors') }}</span></span></div>
+    <div class="card-pad chart" id="chart"></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>{{ _('Top models') }}</h2><span class="sub" id="top-sub"></span></div>
+    <div class="table-wrap">
+      <table class="table"><tbody id="top-models"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <div class="card-head"><h2>{{ _('Channel health') }}</h2><a href="/admin/channels" class="sub">{{ _('Manage channels →') }}</a></div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>{{ _('Channel') }}</th><th>{{ _('Status') }}</th><th class="num">{{ _('Priority') }}</th><th class="num">{{ _('Requests') }}</th><th class="num">{{ _('Failures') }}</th><th>{{ _('Last test') }}</th></tr></thead>
+      <tbody id="health"></tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='js/dashboard.js') }}?v={{ v }}"></script>{% endblock %}

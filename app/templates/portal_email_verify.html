@@ -1,0 +1,28 @@
+{% extends "portal_auth_base.html" %}
+{% block title %}{{ _('Enter your code') }}{% endblock %}
+{% block content %}
+<div class="card login-card auth-card">
+  <div class="brand"><a class="brand-link" href="/">{% include "_vega_mark.html" %}<span>{{ site_name }}</span></a></div>
+  <div class="xmas-card" aria-hidden="true"><span class="xmas-script">{{ _('Merry Christmas') }}</span><span class="xmas-card-sub">{{ _('Happy Holidays') }}</span></div>
+  <h1 class="auth-title">{{ _('Check your email') }}</h1>
+  <p class="sub auth-sub">{{ _('We sent a 6-digit code to {email}. It expires in {ttl} minutes.', email='<strong>' ~ (email|e) ~ '</strong>', ttl=ttl)|safe }}</p>
+  {% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+  <form method="post" action="/signin/email/verify" autocomplete="on">
+    <input type="hidden" name="email" value="{{ email }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="field">
+      <label for="code">{{ _('Sign-in code') }}</label>
+      <input class="input code-input" id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9 ]{6,8}" placeholder="000000" required autofocus>
+    </div>
+    <button class="btn primary lg" type="submit" style="width:100%">{{ _('Verify and sign in') }}</button>
+  </form>
+  <form method="post" action="/signin/email" class="auth-resend">
+    <input type="hidden" name="email" value="{{ email }}">
+    <input type="hidden" name="ref" value="{{ ref }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn ghost sm" type="submit">{{ _('Send a new code') }}</button>
+    <a class="sub" href="/signin/email">{{ _('Use a different email') }}</a>
+  </form>
+  <p class="sub auth-back"><a href="/signin">{{ _('← Back to sign in') }}</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "portal_base.html" %}
+{% block title %}{{ _('Overview') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ _('Welcome back, {name}', name=portal_user.name) }}</h1>
+    <p>{{ _('Your workspace at a glance — traffic, spend, keys and balance across {site}.', site=site_name) }}</p>
+  </div>
+  <div class="actions">
+    <a class="btn" href="/dashboard/keys">{{ _('Manage keys') }}</a>
+    <a class="btn primary" href="/dashboard/playground">{{ _('Open playground') }}</a>
+  </div>
+</div>
+
+<div class="grid cols-4">
+  <div class="card stat">
+    <div class="label">{{ _('Balance') }}</div>
+    <div class="value" id="o-balance">{{ portal_user.balance_text }}</div>
+    <div class="hint"><a href="/dashboard/billing">{{ _('Add credit →') }}</a></div>
+  </div>
+  <div class="card stat">
+    <div class="label">{{ _('Requests · 24h') }}</div>
+    <div class="value" id="o-req">—</div>
+    <div class="hint" id="o-req-h"></div>
+  </div>
+  <div class="card stat">
+    <div class="label">{{ _('Spend · 30 days') }}</div>
+    <div class="value" id="o-spent">—</div>
+    <div class="hint" id="o-spent-h"></div>
+  </div>
+  <div class="card stat">
+    <div class="label">{{ _('Tokens · 30 days') }}</div>
+    <div class="value" id="o-tokens">—</div>
+    <div class="hint" id="o-tokens-h"></div>
+  </div>
+</div>
+
+<div class="grid split" style="margin-top:16px">
+  <div class="card">
+    <div class="card-head"><h2>{{ _('Requests over the last 7 days') }}</h2><span class="sub"><span class="badge accent">{{ _('ok') }}</span> <span class="badge err">{{ _('errors') }}</span></span></div>
+    <div class="card-pad chart" id="o-chart"><div class="empty">{{ _('Loading chart…') }}</div></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>{{ _('Top models') }}</h2><span class="sub">{{ _('last 30 days') }}</span></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>{{ _('Model') }}</th><th class="num">{{ _('Req') }}</th><th class="num">{{ _('Tokens') }}</th><th class="num">{{ _('Cost') }}</th></tr></thead>
+        <tbody id="o-top"><tr><td colspan="4" class="empty">{{ _('Loading…') }}</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="grid split" style="margin-top:16px">
+  <div class="card">
+    <div class="card-head"><h2>{{ _('Recent requests') }}</h2><a href="/dashboard/usage" class="sub">{{ _('All usage →') }}</a></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>{{ _('When') }}</th><th>{{ _('Model') }}</th><th>{{ _('Status') }}</th><th class="num">{{ _('Tokens') }}</th><th class="num">{{ _('Cost') }}</th></tr></thead>
+        <tbody id="o-recent"><tr><td colspan="5" class="empty">{{ _('Loading…') }}</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card card-pad">
+    <h2 style="font-size:15px">{{ _('Quick start') }}</h2>
+    <p class="sub" style="margin:6px 0 12px">{{ _('Point any OpenAI-compatible SDK at your gateway using an API key from your account.') }}</p>
+    <div class="stack" style="gap:12px">
+      <div>
+        <div class="sub" style="margin-bottom:5px">{{ _('Base URL') }}</div>
+        <div class="copyable"><code class="code" id="o-base"></code><button class="btn sm" type="button" data-copy-base>{{ _('Copy') }}</button></div>
+      </div>
+      <div class="inline" style="gap:10px;flex-wrap:wrap">
+        <span class="badge accent" id="o-keys">—</span>
+        <a class="btn sm" href="/dashboard/keys">{{ _('Create a key') }}</a>
+      </div>
+      <div>
+        <div class="sub">{{ _('Success rate · last 7 days') }}</div>
+        <div class="value" style="font-size:22px;font-weight:700;letter-spacing:-0.02em" id="o-okrate">—</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

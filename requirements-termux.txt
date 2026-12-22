@@ -1,0 +1,10 @@
+# Termux/Android: same as requirements.txt but plain "uvicorn" (no [standard] extra).
+# The extra pulls uvloop, httptools and watchfiles, which do not build on Android.
+# pydantic is installed by termux.sh (Termux package, or a Rust build as fallback).
+fastapi>=0.168,<1.0
+uvicorn>=0.58,<1.0
+jinja2>=3.1,<4.0
+sqlalchemy>=2.0,<3.0
+httpx>=0.28,<1.0
+python-multipart>=0.0.20
+itsdangerous>=2.2,<3.0

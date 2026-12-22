@@ -1,0 +1,57 @@
+{% extends "portal_base.html" %}
+{% block title %}{{ _('Billing') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ _('Billing') }}</h1>
+    <p>{{ _('Your prepaid balance, voucher redemption and the full ledger of credits and usage charges.') }}</p>
+  </div>
+  <div class="actions"><a class="btn" href="/dashboard/usage">{{ _('View usage') }}</a></div>
+</div>
+
+<div class="grid cols-4">
+  <div class="card stat">
+    <div class="label">{{ _('Current balance') }}</div>
+    <div class="value" id="b-balance">—</div>
+    <div class="hint" id="b-balance-h">{{ _('Prepaid credit for API usage') }}</div>
+  </div>
+  <div class="card stat"><div class="label">{{ _('Spent · this month') }}</div><div class="value" id="b-month">—</div><div class="hint" id="b-month-h"></div></div>
+  <div class="card stat"><div class="label">{{ _('Spent · all time') }}</div><div class="value" id="b-all">—</div><div class="hint" id="b-all-h"></div></div>
+  <div class="card stat"><div class="label">{{ _('Total credited') }}</div><div class="value" id="b-credit">—</div><div class="hint">{{ _('Vouchers, welcome credit and referrals') }}</div></div>
+</div>
+
+<div class="grid split billing-top" style="margin-top:16px">
+  <div class="card card-pad">
+    <h2 style="font-size:15px">{{ _('Redeem a voucher') }}</h2>
+    <p class="sub" style="margin:6px 0 12px">{{ _('Enter a prepaid voucher code to top up your balance instantly. Each code can be redeemed once per account.') }}</p>
+    <form id="voucher-form" class="voucher-form" autocomplete="off">
+      <div class="field" style="flex:1;margin:0">
+        <label for="v-code">{{ _('Voucher code') }}</label>
+        <input class="input mono" id="v-code" placeholder="{{ _('e.g. GW-XXXX-XXXX') }}" maxlength="48" required>
+      </div>
+      <button class="btn primary" type="submit" id="v-redeem">{{ _('Redeem') }}</button>
+    </form>
+    <p class="sub" style="margin:10px 0 0">{{ _('Vouchers are issued by the gateway operator. If you don\'t have one, ask your administrator.') }}</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>{{ _('Spend by API key') }}</h2><a href="/dashboard/keys" class="sub">{{ _('Manage keys →') }}</a></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>{{ _('Key') }}</th><th class="num">{{ _('Used') }}</th><th class="num">{{ _('Quota') }}</th><th>{{ _('Status') }}</th></tr></thead>
+        <tbody id="b-keys"><tr><td colspan="4" class="empty">{{ _('Loading…') }}</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <div class="card-head"><h2>{{ _('Transaction ledger') }}</h2><span class="sub">{{ _('latest 100 credit and usage entries') }}</span></div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>{{ _('When') }}</th><th>{{ _('Type') }}</th><th>{{ _('Description') }}</th><th class="num">{{ _('Amount') }}</th><th class="num">{{ _('Balance after') }}</th></tr></thead>
+      <tbody id="b-txns"><tr><td colspan="5" class="empty">{{ _('Loading…') }}</td></tr></tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

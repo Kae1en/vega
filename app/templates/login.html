@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ lang_dir }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ _('Sign in · {site}', site=site_name) }}</title>
+  <script nonce="{{ csp_nonce }}">
+    try { var t = localStorage.getItem("gw_theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+  </script>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', path='img/vega-logo.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/app.css') }}?v={{ v }}">
+</head>
+<body class="auth-page">
+  <a class="auth-home" href="/" title="{{ _('Back to public site') }}" aria-label="{{ _('Back to public site') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+  <div class="auth-tools">
+    {% include "_vega_attrib.html" %}
+    {% include "_theme_cycle.html" %}
+  </div>
+  <div class="login-wrap">
+    <form class="card login-card" method="post" action="/login" autocomplete="on">
+      <a class="brand" href="/" title="{{ _('Back to public site') }}">{% include "_vega_mark.html" %}<span>{{ site_name }}</span></a>
+      <div class="xmas-card" aria-hidden="true"><span class="xmas-script">{{ _('Merry Christmas') }}</span><span class="xmas-card-sub">{{ _('Happy Holidays') }}</span></div>
+      <h1 class="auth-title login-title">{{ _('Admin sign in') }}</h1>
+      <p class="sub auth-sub login-sub">{{ _('Manage channels, API keys, users and gateway settings.') }}</p>
+      {% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+      <div class="field">
+        <label for="username">{{ _('Username') }}</label>
+        <input class="input" id="username" name="username" autocomplete="username" required autofocus>
+      </div>
+      <div class="field">
+        <label for="password">{{ _('Password') }}</label>
+        <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn primary" type="submit" style="width:100%">{{ _('Sign in') }}</button>
+      <p class="sub" style="text-align:center;margin:16px 0 0"><a href="/">{{ _('← Back to {site}', site=site_name) }}</a></p>
+    </form>
+  </div>
+  <div id="toasts" aria-live="polite"></div>
+  <script src="/i18n.js?lang={{ lang }}&amp;v={{ v }}"></script>
+  <script src="{{ url_for('static', path='js/common.js') }}?v={{ v }}"></script>
+</body>
+</html>

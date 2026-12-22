@@ -1,0 +1,61 @@
+{% extends "public_base.html" %}
+{% block title %}{{ _('Chat') }}{% endblock %}
+{% block content %}
+<div class="pub-chat">
+  <div class="page-head pub-page-head">
+    <div>
+      <h1>{{ _('Chat') }}</h1>
+      <p>{{ _('Talk to any model through the public API. Turn on {web} to ground answers in live results with sources.', web='<strong>' ~ _('Web search') ~ '</strong>')|safe }}</p>
+    </div>
+    <div class="actions"><button class="btn" id="clear" type="button">{{ _('Clear chat') }}</button></div>
+  </div>
+
+  <div class="pg">
+    <div class="card card-pad">
+      <div class="field">
+        <label for="c-key">{{ _('API key') }}</label>
+        <input class="input mono" id="c-key" type="password" placeholder="{{ _('sk-gw-...') }}" autocomplete="off" spellcheck="false">
+        <span class="help">{{ _('Not stored — sent only to this server.') }}</span>
+      </div>
+      <div class="field">
+        <label for="c-model">{{ _('Model') }}</label>
+        <select class="select" id="c-model">
+          {% if catalog %}{% for m in catalog %}<option value="{{ m.model }}">{{ m.model }}</option>{% endfor %}{% else %}<option value="">{{ _('No models available') }}</option>{% endif %}
+        </select>
+      </div>
+      <div class="opt-tile">
+        <span class="opt-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg></span>
+        <div class="opt-text"><strong>{{ _('Web search') }}</strong><span class="sub">{{ _('Cite live sources') }}</span></div>
+        <label class="switch"><input type="checkbox" id="c-web"><span class="track"></span></label>
+      </div>
+      <div class="field">
+        <label for="c-system">{{ _('System prompt') }}</label>
+        <textarea class="textarea" id="c-system" style="font-family:var(--sans)" placeholder="{{ _('optional') }}"></textarea>
+      </div>
+      <div class="inline"><label class="switch"><input type="checkbox" id="c-stream" checked><span class="track"></span></label><span>{{ _('Stream response') }}</span></div>
+    </div>
+
+    <div class="card chat">
+      <div class="chat-log" id="log">
+        <div class="chat-empty" id="hint">
+          <div class="chat-empty-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></div>
+          <h3>{{ _('Ask anything') }}</h3>
+          <p>{{ _('Pick a model, enter your API key and start chatting. Turn on Web search to get answers with live sources.') }}</p>
+          <div class="suggest">
+            <button type="button" data-suggest="Explain how large language models work in simple terms.">{{ _('Explain LLMs simply') }}</button>
+            <button type="button" data-suggest="What are the latest AI model releases?">{{ _('Latest AI releases') }}</button>
+            <button type="button" data-suggest="Write a Python function that retries a failed HTTP request with backoff.">{{ _('Write a Python helper') }}</button>
+            <button type="button" data-suggest="Compare three popular open-source vector databases.">{{ _('Compare vector DBs') }}</button>
+          </div>
+        </div>
+      </div>
+      <form class="chat-input" id="form">
+        <textarea class="textarea" id="c-input" rows="1" placeholder="{{ _('Message… (Enter to send, Shift+Enter for a new line)') }}"></textarea>
+        <button class="btn primary" type="submit" id="send">{{ _('Send') }}</button>
+        <button class="btn danger" type="button" id="stop" hidden>{{ _('Stop') }}</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='js/chat.js') }}?v={{ v }}"></script>{% endblock %}

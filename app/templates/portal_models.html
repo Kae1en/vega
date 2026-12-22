@@ -1,0 +1,81 @@
+{% extends "portal_base.html" %}
+{% block title %}{{ _('Model catalog') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ _('Model catalog') }}</h1>
+    <p>{{ _('{models} from {providers}. Prices are USD per 1M tokens; a model with no price costs $0.', models=tn('{n} model', '{n} models', catalog|length, n=catalog|length), providers=tn('{n} provider', '{n} providers', provider_count, n=provider_count)) }}</p>
+  </div>
+  <div class="actions"><a class="btn primary" href="/dashboard/playground">{{ _('Open playground') }}</a></div>
+</div>
+
+{% if catalog %}
+<div class="card card-pad mk-toolbar">
+  <div class="field" style="flex:2 1 260px;margin:0">
+    <label for="mk-q">{{ _('Search models') }}</label>
+    <div class="input-ico">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input class="input" id="mk-q" type="search" placeholder="{{ _('e.g. gpt, claude, deepseek…') }}" autocomplete="off">
+    </div>
+  </div>
+  <div class="field" style="flex:1 1 180px;margin:0">
+    <label for="mk-provider">{{ _('Provider') }}</label>
+    <select class="select" id="mk-provider">
+      <option value="">{{ _('All providers') }}</option>
+      {% for p in all_providers %}<option value="{{ p|lower }}">{{ _(p) if p in ('Model pool', 'Custom endpoint') else p }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:1 1 180px;margin:0">
+    <label for="mk-sort">{{ _('Sort by') }}</label>
+    <select class="select" id="mk-sort">
+      <option value="name">{{ _('Name (A–Z)') }}</option>
+      <option value="price-asc">{{ _('Price: low to high') }}</option>
+      <option value="price-desc">{{ _('Price: high to low') }}</option>
+    </select>
+  </div>
+  <div class="field" style="flex:0 0 auto;margin:0">
+    <span class="lbl">{{ _('Price') }}</span>
+    <label class="inline" style="height:38px"><span class="switch"><input type="checkbox" id="mk-free"><span class="track"></span></span><span>{{ _('Free only') }}</span></label>
+  </div>
+  <button class="btn ghost" type="button" id="mk-clear" style="height:38px">{{ _('Clear') }}</button>
+</div>
+
+<p class="sub" id="mk-count" style="margin:14px 2px">{{ _('Showing {shown} of {total} models', shown=catalog|length, total=catalog|length) }}</p>
+
+<div class="mk-grid" id="mk-grid">
+  {% for m in catalog %}
+  <div class="card mk-card" data-model="{{ m.model }}" data-name="{{ m.model|lower }}" data-providers="{{ m.providers|join('|')|lower }}" data-free="{{ '1' if m.free else '0' }}" data-price="{{ m.input_raw + m.output_raw }}">
+    <div class="mk-card-top">
+      <span class="mk-avatar" style="--hue: {{ m.hue }}">{{ m.model[:1]|upper }}</span>
+      <div class="mk-card-title"><code class="mk-model">{{ m.model }}</code></div>
+      {% if m.free %}<span class="badge ok">{{ _('Free') }}</span>{% endif %}
+    </div>
+    <div class="chips">{% for p in m.providers %}<span class="badge mk-provider">{{ _(p) if p in ('Model pool', 'Custom endpoint') else p }}</span>{% endfor %}</div>
+    {% if m.pool or m.context_length or m.max_output_tokens %}
+    <div class="chips mk-meta">
+      {% if m.pool %}
+      <span class="badge">{{ tn('{n} model', '{n} models', m.pool_count, n=m.pool_count) }}</span>
+      <span class="badge">{{ _('load balance') if m.pool_strategy == 'random' else _('failover') }}</span>
+      {% endif %}
+      {% if m.context_length %}<span class="badge">{{ _('{n} context', n="{:,}".format(m.context_length)) }}</span>{% endif %}
+      {% if m.max_output_tokens %}<span class="badge">{{ _('max {n} out', n="{:,}".format(m.max_output_tokens)) }}</span>{% endif %}
+    </div>
+    {% endif %}
+    {% if m.note %}<p class="sub mk-note">{{ m.note }}</p>{% elif m.pool %}<p class="sub mk-note">{{ tn('{n} model', '{n} models', m.pool_count, n=m.pool_count) }} · {{ _('load balance') if m.pool_strategy == 'random' else _('failover') }}</p>{% endif %}
+    <div class="mk-prices">
+      <div class="mk-price"><span class="sub">{{ _('Input / 1M') }}</span><strong>{{ m.input }}</strong></div>
+      <div class="mk-price"><span class="sub">{{ _('Output / 1M') }}</span><strong>{{ m.output }}</strong></div>
+    </div>
+    <div class="mk-actions">
+      <a class="btn sm primary" href="/dashboard/playground?model={{ m.model|urlencode }}">{{ _('Try it →') }}</a>
+      <button class="btn sm" type="button" data-copy="{{ m.model }}">{{ _('Copy ID') }}</button>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<div class="card mk-empty" id="mk-empty"><div class="empty">{{ _('No models match your filters.') }} <button class="btn sm" type="button" id="mk-clear-2">{{ _('Clear filters') }}</button></div></div>
+{% else %}
+<div class="card"><div class="empty">{{ _('No models are published yet. Check back soon or explore the {link}.', link='<a href="/dashboard/playground">' ~ _('playground') ~ '</a>')|safe }}</div></div>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='js/marketplace.js') }}?v={{ v }}"></script>{% endblock %}

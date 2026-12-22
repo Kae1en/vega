@@ -1,0 +1,54 @@
+{% extends "portal_base.html" %}
+{% block title %}{{ _('Status') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ _('Status & reliability') }}</h1>
+    <p>{{ _('A live view of gateway reliability over the last 24 hours, measured from real requests routed through the platform.') }}</p>
+  </div>
+  <div class="actions"><button class="btn" id="s-refresh" type="button">{{ _('Refresh') }}</button></div>
+</div>
+
+<div class="card status-hero" id="s-hero">
+  <div class="status-hero-main">
+    <span class="status-orb" id="s-orb"></span>
+    <div>
+      <div class="sub">{{ _('Gateway status · last 24 hours') }}</div>
+      <div class="status-label" id="s-label">{{ _('Checking…') }}</div>
+      <div class="sub" id="s-updated">{{ _('Loading latest measurements…') }}</div>
+    </div>
+  </div>
+  <div class="status-hero-stats">
+    <div><span class="sub">{{ _('Requests') }}</span><strong id="s-req">—</strong></div>
+    <div><span class="sub">{{ _('Success rate') }}</span><strong id="s-rate">—</strong></div>
+    <div><span class="sub">{{ _('Avg latency') }}</span><strong id="s-lat">—</strong></div>
+    <div><span class="sub">{{ _('Tokens') }}</span><strong id="s-tok">—</strong></div>
+  </div>
+</div>
+
+<div class="grid split" style="margin-top:16px">
+  <div class="card">
+    <div class="card-head"><h2>{{ _('Model reliability') }}</h2><span class="sub">{{ _('last 24 hours') }}</span></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>{{ _('Model') }}</th><th>{{ _('Status') }}</th><th class="num">{{ _('Requests') }}</th><th class="num">{{ _('Success') }}</th><th class="num">{{ _('Avg latency') }}</th></tr></thead>
+        <tbody id="s-models"><tr><td colspan="5" class="empty">{{ _('Loading…') }}</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="stack">
+    <div class="card card-pad">
+      <h2 style="font-size:15px">{{ _('Capacity') }}</h2>
+      <div class="stack" style="gap:10px;margin-top:12px">
+        <div class="inline" style="justify-content:space-between"><span class="sub">{{ _('Models available') }}</span><strong id="s-cap-models">—</strong></div>
+        <div class="inline" style="justify-content:space-between"><span class="sub">{{ _('Providers connected') }}</span><strong id="s-cap-providers">—</strong></div>
+        <div class="inline" style="justify-content:space-between"><span class="sub">{{ _('Channels enabled') }}</span><strong id="s-cap-channels">—</strong></div>
+      </div>
+    </div>
+    <div class="card card-pad">
+      <h2 style="font-size:15px">{{ _('Provider health') }}</h2>
+      <div id="s-degraded" class="chips" style="margin-top:10px"><span class="sub">{{ _('Loading…') }}</span></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
