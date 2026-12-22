@@ -11,7 +11,7 @@ STATIC_DIR = PACKAGE_DIR / "static"
 
 # Non-removable brand identity required by LICENSE, NOTICE and ATTRIBUTION.md.
 # The runtime `site_name` setting may be rebranded, but this identity, logo and
-# repository link must stay visible in the bottom attribution area of every page.
+# repository link must stay visible in the top header and bottom attribution area of every page.
 VEGA_NAME = "Vega"
 VEGA_REPO_URL = "https://github.com/Kae1en/vega"
 

@@ -2,17 +2,17 @@
 
 ![Vega brand sheet — logo, lockup, bottom attribution, palette and typography](assets/brand-sheet.webp)
 
-Vega's identity is **obsidian, amethyst, cyber cyan and champagne gold**: a minimal **four-point Vega star**
-inside a dark circle, wrapped in a tilted violet-to-cyan **orbital ring** on a full-bleed obsidian rounded-square
-tile, paired with a serif wordmark. The mark stays identical across light, dark and Christmas themes, while
-the surrounding interface uses a minimalistic cybercore language: thin grids, soft aurora light, glass
-surfaces, monospace labels and quiet microanimations.
+Vega's identity is **obsidian black with glowing white eyes**: a minimal **black raccoon** head silhouette
+surrounded by a pure black aura, only the bright white eyes and faint charcoal mask markings visible on a
+full-bleed black rounded-square tile, paired with a serif wordmark. The mark stays identical across light,
+dark and Christmas themes, while the surrounding interface uses a minimalistic cybercore language: thin
+grids, soft aurora light, glass surfaces, monospace labels and quiet microanimations.
 
 ## Logo files
 
 | File | Use |
 |---|---|
-| [`app/static/img/vega-logo.png`](../app/static/img/vega-logo.png) | Primary logo mark, 256×256 PNG. White four-point star in a dark circle wrapped by a tilted violet-to-cyan orbital ring on a full-bleed obsidian rounded-square tile. No letters, no text, no wings. |
+| [`app/static/img/vega-logo.png`](../app/static/img/vega-logo.png) | Primary logo mark, 256×256 PNG. Black raccoon head silhouette in a pure black aura, with white eyes and subtle charcoal mask markings on a full-bleed black rounded-square tile. No letters, no text, no wings. |
 | [`app/static/img/vega-favicon.png`](../app/static/img/vega-favicon.png) | 64×64 browser favicon PNG. |
 | [`app/static/img/vega-touch-icon.png`](../app/static/img/vega-touch-icon.png) | 180×180 Apple touch icon on obsidian `#070516`. |
 | [`docs/assets/vega-logo.png`](assets/vega-logo.png) | 512×512 copy of the primary logo for docs, banner and README use. |
@@ -26,9 +26,9 @@ with CSS `border-radius` and a soft drop shadow only.
 
 ## Lockup and wordmark
 
-- **Mark + serif wordmark.** The logo tile sits to the left of the product or site name in the public footer
-  brand block. Top headers, sidebars and auth cards use a text-only serif wordmark — the logo appears only
-  at the bottom of the page (attribution bar and public footer brand block).
+- **Mark + serif wordmark.** The logo tile sits to the left of the product or site name in every top
+  header, sidebar and auth card, and in the public footer brand block. On hover the mark lifts and tilts
+  by a degree or two.
 - **Wordmark stack:** `"Playfair Display", "Didot", "Bodoni MT", "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif` (CSS variable `--brand-serif`), weight 700, near-zero tracking.
 - **Interface typography (self-hosted, OFL 1.1):** **Space Grotesk** for UI and display headings, **JetBrains Mono** for code, keys and small labels, **Playfair Display** for the wordmark and Christmas display type. Fonts are bundled in `app/static/fonts/` with their OFL license texts; there is no CDN or build step.
 - **Icons (self-hosted, MIT):** the SVG symbol sprite in `app/templates/_icons.html` is built from **Tabler Icons** (`app/static/icons/LICENSE-Tabler.txt`). Attribution details are in [`THIRD-PARTY.md`](THIRD-PARTY.md).
@@ -39,17 +39,19 @@ with CSS `border-radius` and a soft drop shadow only.
 
 | Token | Hex | Role |
 |---|---|---|
-| Obsidian | `#070516` | Logo tile base, dark surfaces, sidebar |
-| Amethyst | `#2C1C86` | Orbital-ring depth, dark accent |
+| Obsidian | `#070516` | Dark surfaces, sidebar, public footer background |
+| Black | `#000000` | Logo tile, raccoon silhouette and pure black aura |
+| Amethyst | `#2C1C86` | Deep indigo depth, dark accent |
 | Vega Indigo | `#5B5BF0` | Primary accent, focus rings, links, ring start |
 | Cyber Cyan | `#22D3EE` | Secondary highlight, gradient tails, ring end, aurora glow |
 | Champagne | `#F4D88A` | Warm highlights, Christmas and holiday accents |
 | Antique Gold | `#C9963A` | Christmas borders and wordmark accent |
 | Platinum | `#F4F6FF` | Light text on dark surfaces |
 
-The ring gradient runs from violet (`#5B5BF0`) to cyan (`#22D3EE`) around the white star. The Christmas theme
-swaps to a winter-lodge palette (pine `#2C6353`, cranberry `#9E2B33`, antique gold `#B8912F`) while keeping
-the same logo mark and bottom attribution bar.
+The logo itself is pure black with white (`#FFFFFF`) eyes and faint charcoal mask markings. The surrounding
+interface uses the violet-to-cyan accent gradient and the Christmas theme swaps to a winter-lodge palette
+(pine `#2C6353`, cranberry `#9E2B33`, antique gold `#B8912F`) while keeping the same logo mark and bottom
+attribution bar.
 
 ## Minimal bottom attribution
 
@@ -60,7 +62,7 @@ Attribution is intentionally quiet and lives **only at the bottom of each page**
   label and tooltip;
 - placed at the bottom of the public footer, below portal/admin content (`.app-foot`), and at the bottom of
   every auth page (`.auth-foot`);
-- top headers, sidebars and auth cards carry only the text wordmark — no logo mark and no top attribution
+- top headers, sidebars and auth cards carry the Vega logo mark next to the site name — no top attribution
   plaque.
 
 - **Always include the partial** `app/templates/_vega_attrib.html` at the bottom of every page; never
@@ -76,7 +78,8 @@ Attribution is intentionally quiet and lives **only at the bottom of each page**
 | Do | Don't |
 |---|---|
 | Use the logo PNG at its natural aspect ratio. | Recolor, trace, stretch or add a drop shadow inside the tile. |
-| Keep the logo in the bottom attribution bar and public footer brand block. | Place the logo in top headers, sidebars or auth cards, or replace it with text, an emoji or a plain letter. |
+| Keep the logo beside the product name in every top header, sidebar and auth card. | Replace the logo with text, an emoji or a plain letter. |
+| Keep the logo in the bottom attribution bar and public footer brand block. | Hide the logo only at the bottom or remove it from the top header. |
 | Keep the bottom “Powered by Vega” bar and icon-only repo link visible. | Hide, shrink to unreadable, truncate or unlink the attribution. |
 | Let `site_name` change the wordmark. | Let rebranding remove the Vega mark or repo link. |
 | Use the palette and microanimations above for new UI. | Add heavy motion that ignores `prefers-reduced-motion`. |

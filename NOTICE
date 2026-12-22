@@ -12,14 +12,15 @@ Required attribution (summary — see LICENSE and ATTRIBUTION.md):
 - Keep LICENSE, NOTICE, ATTRIBUTION.md and all source copyright/license notices
   in every copy, modified version and derivative work.
 - Every page of every public, customer, authentication and administrative
-  interface must show, in a clearly visible attribution area at the bottom of
-  the page, the Vega logo/mark (the four-point star and orbital-ring mark) and
-  "Powered by Vega" linked to https://github.com/Kae1en/vega.
-- Every page must also show a repository link to https://github.com/Kae1en/vega
-  in that bottom attribution area (which may be icon-only with an accessible
+  interface must show, in a clearly visible top header or navigation bar, the
+  Vega logo/mark (the black raccoon with white eyes mark) next to the product
+  or site name.
+- Every page must also show, in a clearly visible attribution area at the
+  bottom of the page, the Vega logo/mark and "Powered by Vega" linked to
+  https://github.com/Kae1en/vega, plus a repository link to
+  https://github.com/Kae1en/vega (which may be icon-only with an accessible
   label and need not show the repository name as visible text).
-- You may modify, reimplement and rebrand the landing page/product name, and
-  place your own product name in top headers, sidebars and auth cards, but you
-  may not remove, hide, obscure, cover, disable, truncate or omit the Vega
+- You may modify, reimplement and rebrand the landing page/product name, but
+  you may not remove, hide, obscure, cover, disable, truncate or omit the Vega
   logo, "Powered by Vega" attribution or repository link on any page or
   screen size.

@@ -223,10 +223,13 @@ unenforceable, the Apache License, Version 2.0 remains in full effect.
 
 2. Non-removable identity. Every page of every public, customer,
    authentication, and administrative interface of the Software or any
-   Derivative Work must display, in a clearly visible attribution area at the
-   bottom of the page, the Vega logo/mark (the four-point star and orbital-ring
-   Vega mark) together with the text "Powered by Vega" linked to the Project
-   repository at https://github.com/Kae1en/vega.
+   Derivative Work must display:
+   (a) the Vega logo/mark (the black raccoon with white eyes mark) next to
+       the product or site name in a clearly visible top header or navigation
+       bar; and
+   (b) in a clearly visible attribution area at the bottom of the page, the
+       text "Powered by Vega" linked to the Project repository at
+       https://github.com/Kae1en/vega, together with the Vega logo/mark.
 
 3. Repository link. A visible link to https://github.com/Kae1en/vega (for
    example the "Powered by Vega" link, or an icon-only repository link with an

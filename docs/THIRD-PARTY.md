@@ -30,7 +30,7 @@ Language flag SVGs in `app/static/flags/` are original small vector graphics shi
 
 ## Demo imagery
 
-The Vega logo mark (four-point star, dark circle and violet-to-cyan orbital ring on an obsidian tile) was
+The Vega logo mark (black raccoon head with white eyes and a pure black aura on a black tile) was
 generated for this project with an AI image model and is original to the project; it is not derived from
 any third-party stock asset. Provider names shown in demo screenshots are trademarks of their respective
 owners and are used only for identification.

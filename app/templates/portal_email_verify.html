@@ -2,7 +2,7 @@
 {% block title %}{{ _('Enter your code') }}{% endblock %}
 {% block content %}
 <div class="card login-card auth-card">
-  <div class="brand"><a class="brand-link" href="/"><span>{{ site_name }}</span></a></div>
+  <div class="brand"><a class="brand-link" href="/">{% include "_vega_mark.html" %}<span>{{ site_name }}</span></a></div>
   <div class="xmas-card" aria-hidden="true"><span class="xmas-script">{{ _('Merry Christmas') }}</span><span class="xmas-card-sub">{{ _('Happy Holidays') }}</span></div>
   <h1 class="auth-title">{{ _('Check your email') }}</h1>
   <p class="sub auth-sub">{{ _('We sent a 6-digit code to {email}. It expires in {ttl} minutes.', email='<strong>' ~ (email|e) ~ '</strong>', ttl=ttl)|safe }}</p>

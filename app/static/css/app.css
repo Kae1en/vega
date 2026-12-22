@@ -224,7 +224,7 @@ body.nav-open .app-menu-btn .ico-close { display: block; }
   --gold-ink: #e9dcb6;
 }
 
-/* ---------- Vega brand identity (orbital star mark, wordmark, bottom attribution) ---------- */
+/* ---------- Vega brand identity (black raccoon mark, wordmark, bottom attribution) ---------- */
 .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px; color: #fff; font-family: var(--brand-serif); font-weight: 700; font-size: 19px; letter-spacing: 0.005em; line-height: 1.15; }
 .brand > span:last-child, .brand .brand-link > span:last-child { white-space: nowrap; }
 a.brand { text-decoration: none; }
