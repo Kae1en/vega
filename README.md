@@ -24,6 +24,19 @@ More in the gallery: [public site & auth](docs/SCREENSHOTS.md#public-site) ·
 [customer portal](docs/SCREENSHOTS.md#customer-portal) · [admin panel](docs/SCREENSHOTS.md#admin-panel) ·
 [mobile](docs/SCREENSHOTS.md#mobile-390844).
 
+## Launch film
+
+[![Vega launch film — 54-second live demo](docs/assets/launch-film-cover.jpg)](https://github.com/Kae1en/vega/releases/tag/launch-film-v2)
+
+A 54-second live capture of Vega on fictional demo data: routing pools, scoped keys, a playground request that
+fails over mid-stream, request logs, voucher billing and the customer portal. Every action is a real click,
+keystroke and API call; there are no slides.
+
+[Watch the film (MP4, 1080p, 54 s)](https://github.com/Kae1en/vega/releases/download/launch-film-v2/vega-launch-desktop-1080p.mp4) ·
+[Film notes and chapters](docs/LAUNCH-FILM.md) ·
+[Cover image](docs/assets/launch-film-cover.jpg) ·
+[Release page](https://github.com/Kae1en/vega/releases/tag/launch-film-v2)
+
 ## Brand
 
 ![Vega brand sheet — logo, lockup, bottom attribution, palette and typography](docs/assets/brand-sheet.webp)
@@ -434,9 +447,9 @@ mobile or any theme. The app hardcodes the Vega identity (`VEGA_NAME`, `VEGA_REP
 separately from the editable `site_name` so rebranding the landing page cannot remove it.
 `tests/test_branding.py` verifies this on every interface.
 
-Screenshots, banner, brand sheet and logo assets under `docs/` are licensed under the same Apache 2.0 terms
-with Vega attribution and brand-retention — see [docs/IMAGE-LICENSES.md](docs/IMAGE-LICENSES.md) and
-[docs/BRAND.md](docs/BRAND.md).
+Screenshots, banner, brand sheet, launch film cover and logo assets under `docs/` are licensed under the same
+Apache 2.0 terms with Vega attribution and brand-retention — see [docs/IMAGE-LICENSES.md](docs/IMAGE-LICENSES.md)
+and [docs/BRAND.md](docs/BRAND.md).
 
 Contributions are accepted under the same license and terms. Security reports: [SECURITY.md](SECURITY.md).
 Development and pull requests: [CONTRIBUTING.md](CONTRIBUTING.md).
