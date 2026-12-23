@@ -26,16 +26,16 @@ More in the gallery: [public site & auth](docs/SCREENSHOTS.md#public-site) ·
 
 ## Launch film
 
-[![Vega launch film — 54-second live demo](docs/assets/launch-film-cover.jpg)](https://github.com/Kae1en/vega/releases/tag/launch-film-v2)
+https://github.com/user-attachments/assets/73815d06-8956-4b23-bd72-949d5db065d2
 
 A 54-second live capture of Vega on fictional demo data: routing pools, scoped keys, a playground request that
 fails over mid-stream, request logs, voucher billing and the customer portal. Every action is a real click,
 keystroke and API call; there are no slides.
 
-[Watch the film (MP4, 1080p, 54 s)](https://github.com/Kae1en/vega/releases/download/launch-film-v2/vega-launch-desktop-1080p.mp4) ·
 [Film notes and chapters](docs/LAUNCH-FILM.md) ·
 [Cover image](docs/assets/launch-film-cover.jpg) ·
-[Release page](https://github.com/Kae1en/vega/releases/tag/launch-film-v2)
+[Release page](https://github.com/Kae1en/vega/releases/tag/launch-film-v2) ·
+[Download 1080p MP4](https://github.com/Kae1en/vega/releases/download/launch-film-v2/vega-launch-desktop-1080p.mp4)
 
 ## Brand
 
