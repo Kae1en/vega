@@ -5,6 +5,7 @@ This file covers every image under `docs/` and every Vega brand asset used in `R
 
 - the banner (`docs/assets/banner.webp`);
 - the brand sheet (`docs/assets/brand-sheet.webp`) and the standalone logo (`docs/assets/vega-logo.png`);
+- the launch film cover (`docs/assets/launch-film-cover.jpg`);
 - the app logo, favicon and touch icon (`app/static/img/vega-logo.png`, `app/static/img/vega-favicon.png`,
   `app/static/img/vega-touch-icon.png`);
 - all screenshots in `docs/screenshots/*.webp`.
@@ -13,8 +14,8 @@ This file covers every image under `docs/` and every Vega brand asset used in `R
 
 Copyright © 2026 Vega contributors. Project repository: <https://github.com/Kae1en/vega>.
 
-The banner, brand sheet, Vega logo and touch icon, and screenshots are part of the Vega project and are
-licensed under the **Apache License, Version 2.0** subject to the **Vega Additional Attribution and
+The banner, brand sheet, launch film cover, Vega logo and touch icon, and screenshots are part of the Vega
+project and are licensed under the **Apache License, Version 2.0** subject to the **Vega Additional Attribution and
 Brand-Retention Terms** in [`LICENSE`](../LICENSE) (see also [`NOTICE`](../NOTICE) and
 [`ATTRIBUTION.md`](../ATTRIBUTION.md)). The same terms as the source code apply:
 
@@ -38,6 +39,8 @@ Brand-Retention Terms** in [`LICENSE`](../LICENSE) (see also [`NOTICE`](../NOTIC
   390×844 (mobile, 2×), then converted to WebP. The banner is a Chromium-rendered 1280×640 composition and
   the brand sheet a 1280×920 composition, both built from the Vega logo, the same demo screenshots and the
   minimal bottom “Powered by Vega” attribution.
+- The launch film and its cover (`docs/assets/launch-film-cover.jpg`) were captured from the same isolated
+  demo on fictional data; its chapters, sound and assets are described in [`LAUNCH-FILM.md`](LAUNCH-FILM.md).
 
 ## Third-party names, trademarks, fonts and icons
 
