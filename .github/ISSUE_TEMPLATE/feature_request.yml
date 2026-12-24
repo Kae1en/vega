@@ -1,0 +1,67 @@
+name: Feature request
+description: Suggest an idea or improvement for Vega.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing an idea for Vega.
+
+        Describe the problem first, then the change you would like to see. Do not include API keys, passwords, `.env` values or private data. Security problems belong in the private reporting link, not a public feature request.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: This is not a security vulnerability (I will follow SECURITY.md for those).
+          required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      description: Describe the workflow, limitation or missing capability that motivated this request.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: What would you like Vega to do? Include API, UI or configuration examples if helpful.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Any workarounds or other approaches you have tried.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: false
+      options:
+        - Routing, relay and provider protocols
+        - Billing, usage and vouchers
+        - Authentication and security
+        - Admin panel
+        - Customer portal
+        - Public site and playground
+        - Deployment, Termux and operations
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Links, related issues, screenshots or mock-ups (with secrets removed).
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Contribution
+      options:
+        - label: I am willing to help implement or test this change.

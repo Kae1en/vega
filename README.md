@@ -452,4 +452,5 @@ Apache 2.0 terms with Vega attribution and brand-retention — see [docs/IMAGE-L
 and [docs/BRAND.md](docs/BRAND.md).
 
 Contributions are accepted under the same license and terms. Security reports: [SECURITY.md](SECURITY.md).
+Bug reports and feature requests: [open an issue](https://github.com/Kae1en/vega/issues/new/choose).
 Development and pull requests: [CONTRIBUTING.md](CONTRIBUTING.md).
