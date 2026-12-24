@@ -3,6 +3,14 @@
 Thanks for helping improve Vega. Bug reports, documentation fixes, translations and focused pull requests are
 all welcome.
 
+## Issues and feature requests
+
+Use the repository issue forms for [bug reports](https://github.com/Kae1en/vega/issues/new?template=bug_report.yml)
+and [feature requests](https://github.com/Kae1en/vega/issues/new?template=feature_request.yml). Search existing
+issues first and include the Vega version, deployment details, reproduction steps and redacted logs. Never paste
+API keys, passwords, cookies, `.env` values or database/customer data. For security problems, follow
+[SECURITY.md](SECURITY.md) instead of opening a public issue.
+
 ## Development setup
 
 Vega is built and tested on CPython 3.13+ with the versions in `requirements.txt`.

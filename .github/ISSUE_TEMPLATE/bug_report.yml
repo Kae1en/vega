@@ -1,0 +1,114 @@
+name: Bug report
+description: Report something in Vega that is broken or behaves differently from the documentation.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve Vega.
+
+        **Do not paste API keys, passwords, cookies, `.env` values, customer data or database contents.** Redact logs, screenshots and configuration snippets before posting. For security vulnerabilities, use the **Report a security vulnerability** link on the new issue page instead of filing a public bug.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: This is not a security vulnerability (I will follow SECURITY.md for those).
+          required: true
+        - label: I removed secrets, tokens, passwords and private data from everything I attach.
+          required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the bug and its impact.
+      placeholder: Tell us what broke and what you were trying to do.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: The smallest sequence that reliably shows the problem. Include commands, routes, config names and sample requests (redacted).
+      placeholder: |
+        1. Start Vega with ...
+        2. Open /admin/...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+      description: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs, errors or tracebacks
+      description: Paste the smallest useful excerpt (redacted). Do not include API keys, cookies, passwords or `.env` values.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Vega version
+      description: From `GET /healthz` (for example `1.14.0`).
+      placeholder: 1.14.0
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where are you running Vega?
+      multiple: false
+      options:
+        - Termux / Android
+        - Linux
+        - macOS
+        - Windows / WSL
+        - Container / PaaS
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python version
+      description: Output of `python --version`.
+      placeholder: Python 3.13.x
+    validations:
+      required: true
+  - type: dropdown
+    id: database
+    attributes:
+      label: Database
+      options:
+        - SQLite (default)
+        - PostgreSQL (GATEWAY_DATABASE_URL)
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: redis
+    attributes:
+      label: Shared rate limiting / Redis
+      options:
+        - In-memory throttles (default)
+        - Redis (GATEWAY_REDIS_URL)
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version (UI issues only)
+      placeholder: Chrome 131 on Android
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Configuration snippets (with secrets removed), screenshots, reverse-proxy details or related issues.

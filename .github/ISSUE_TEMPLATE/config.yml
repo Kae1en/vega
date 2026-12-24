@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/Kae1en/vega/security/advisories/new
+    about: Report security problems privately. Please do not open a public issue for vulnerabilities.
+  - name: Read the documentation
+    url: https://github.com/Kae1en/vega/tree/main/docs
+    about: Setup, configuration, deployment, API compatibility, branding and other guides.
